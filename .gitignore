@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.superpowers/
+test-results/
+work/
+.env*.local
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+tsconfig.tsbuildinfo
