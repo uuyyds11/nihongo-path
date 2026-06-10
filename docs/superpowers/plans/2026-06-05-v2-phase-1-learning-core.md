@@ -980,7 +980,7 @@ Expected: old kana tests remain green and new compatibility tests pass.
 - Create: `scripts/verify-learning-core.ts`
 - Modify: `.gitignore` only if test artifacts require it
 
-- [ ] **Step 1: Implement verification script**
+- [x] **Step 1: Implement verification script**
 
 The script must:
 
@@ -996,7 +996,7 @@ The script must:
 
 Exit with a nonzero code on any failed assertion.
 
-- [ ] **Step 2: Run the complete unit suite**
+- [x] **Step 2: Run the complete unit suite**
 
 Run:
 
@@ -1006,7 +1006,7 @@ Run:
 
 Expected: all existing and Phase 1 tests pass.
 
-- [ ] **Step 3: Run TypeScript**
+- [x] **Step 3: Run TypeScript**
 
 ```powershell
 & 'E:\env\nodejs\node.exe' node_modules\typescript\bin\tsc --noEmit
@@ -1014,7 +1014,7 @@ Expected: all existing and Phase 1 tests pass.
 
 Expected: exit code 0.
 
-- [ ] **Step 4: Run MySQL verification**
+- [x] **Step 4: Run MySQL verification**
 
 ```powershell
 & 'E:\env\nodejs\npm.cmd' run db:verify
@@ -1022,7 +1022,7 @@ Expected: exit code 0.
 
 Expected: prints `duplicate: true`, a future due date, and a non-`not_started` mastery level.
 
-- [ ] **Step 5: Run production build**
+- [x] **Step 5: Run production build**
 
 ```powershell
 $env:Path = 'E:\env\nodejs;' + $env:Path
@@ -1031,7 +1031,7 @@ $env:Path = 'E:\env\nodejs;' + $env:Path
 
 Expected: build succeeds with all current routes.
 
-- [ ] **Step 6: Smoke-test existing kana flow**
+- [x] **Step 6: Smoke-test existing kana flow**
 
 Start the app and verify:
 
@@ -1043,15 +1043,15 @@ Start the app and verify:
 
 ## Phase 1 Completion Checklist
 
-- [ ] All tests pass.
-- [ ] MySQL migration is idempotent.
-- [ ] Existing kana content and UI remain usable.
-- [ ] Existing progress is conservatively migrated.
-- [ ] New answers are append-only and idempotent.
-- [ ] FSRS is isolated behind `fsrs-scheduler.ts`.
-- [ ] Mastery is derived from evidence, not lesson completion.
-- [ ] Production build succeeds.
-- [ ] No Phase 2 UI or daily-session tables are introduced early.
+- [x] All tests pass.
+- [x] MySQL migration is idempotent.
+- [x] Existing kana content and UI remain usable.
+- [x] Existing progress is conservatively migrated.
+- [x] New answers are append-only and idempotent.
+- [x] FSRS is isolated behind `fsrs-scheduler.ts`.
+- [x] Mastery is derived from evidence, not lesson completion.
+- [x] Production build succeeds.
+- [x] No Phase 2 UI or daily-session tables are introduced early.
 
 ## Sources
 

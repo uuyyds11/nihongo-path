@@ -5,7 +5,7 @@ import { getMasteryState, getMemoryState } from "@/lib/db/repositories/learning-
 import { submitAnswer } from "@/lib/learning/answer-service";
 import { loadLocalEnv } from "./load-local-env";
 
-const USER_ID = "local-user";
+const USER_ID = "verify-user";
 const KANA_ID = "kana-a";
 const TEMPLATE_ID = "kana-a-typed-recall";
 const IDEMPOTENCY_KEY = "verify-learning-core-kana-a";
@@ -35,6 +35,22 @@ async function main() {
   const connection = await pool.getConnection();
 
   try {
+    await connection.execute(
+      "INSERT IGNORE INTO users (id, displayName, createdAt) VALUES (?, ?, ?)",
+      [USER_ID, "Learning core verifier", new Date().toISOString()],
+    );
+    await connection.execute("DELETE FROM answer_events WHERE idempotencyKey = ?", [
+      IDEMPOTENCY_KEY,
+    ]);
+    await connection.execute("DELETE FROM memory_states WHERE userId = ? AND knowledgeItemId = ?", [
+      USER_ID,
+      KANA_ID,
+    ]);
+    await connection.execute("DELETE FROM mastery_states WHERE userId = ? AND knowledgeItemId = ?", [
+      USER_ID,
+      KANA_ID,
+    ]);
+
     assert(
       (await countRows("SELECT COUNT(*) AS count FROM courses WHERE id = ?", ["course-n5"])) === 1,
       "Expected course-n5 to exist.",
