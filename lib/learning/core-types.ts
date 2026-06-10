@@ -108,3 +108,72 @@ export interface MasteryStateRecord extends MasteryEvidence {
   level: MasteryLevel;
   score: number;
 }
+
+export type DailyGoalMinutes = 10 | 15 | 20;
+
+export type StudySessionStatus = "active" | "completed" | "abandoned";
+
+export type SessionTaskSegment = "warmup" | "lesson" | "reinforcement" | "retry" | "summary";
+
+export type SessionTaskStatus = "pending" | "active" | "completed" | "skipped";
+
+export interface DailyGoalRecord {
+  userId: string;
+  targetMinutes: DailyGoalMinutes;
+  updatedAt: string;
+}
+
+export interface StudySessionRecord {
+  id: string;
+  userId: string;
+  date: string;
+  status: StudySessionStatus;
+  targetMinutes: DailyGoalMinutes;
+  startedAt: string;
+  completedAt: string | null;
+  summary: SessionSummaryRecord | null;
+}
+
+export interface SessionTaskRecord {
+  id: string;
+  sessionId: string;
+  userId: string;
+  orderIndex: number;
+  segment: SessionTaskSegment;
+  status: SessionTaskStatus;
+  knowledgeItemId: string | null;
+  questionTemplateId: string | null;
+  questionType: QuestionType | null;
+  prompt: Record<string, unknown> | null;
+  answer: Record<string, unknown> | null;
+  sourceTaskId: string | null;
+  availableAtOrder: number | null;
+  result: SessionTaskResult | null;
+  completedAt: string | null;
+}
+
+export interface SessionTaskResult {
+  idempotencyKey: string;
+  isCorrect: boolean;
+  feedback: AnswerFeedbackRecord;
+}
+
+export type AnswerFeedbackRecord =
+  | { kind: "correct"; acceptedAnswer: unknown; message: string }
+  | {
+      kind: "incorrect";
+      submittedAnswer: unknown;
+      acceptedAnswer: unknown;
+      message: string;
+      willRetry: boolean;
+    };
+
+export interface SessionSummaryRecord {
+  completedTaskCount: number;
+  correctCount: number;
+  incorrectCount: number;
+  practicedItemIds: string[];
+  weakItemIds: string[];
+  retryTaskCount: number;
+  nextAction: string;
+}

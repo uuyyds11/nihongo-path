@@ -8,6 +8,10 @@ import type {
   MasteryStateRecord,
   QuestionTemplateRecord,
   QuestionType,
+  SessionSummaryRecord,
+  SessionTaskRecord,
+  SessionTaskResult,
+  StudySessionRecord,
   StoredMemoryState,
 } from "@/lib/learning/core-types";
 
@@ -124,6 +128,57 @@ type _CoreTypeContractAssertions = [
         delayedCorrectReviews: number;
         currentRetention: number;
         lastAttemptAt: string | null;
+      }
+    >
+  >,
+  Expect<
+    Equal<
+      Shape<StudySessionRecord>,
+      {
+        id: string;
+        userId: string;
+        date: string;
+        status: "active" | "completed" | "abandoned";
+        targetMinutes: 10 | 15 | 20;
+        startedAt: string;
+        completedAt: string | null;
+        summary: SessionSummaryRecord | null;
+      }
+    >
+  >,
+  Expect<
+    Equal<
+      Shape<SessionTaskRecord>,
+      {
+        id: string;
+        sessionId: string;
+        userId: string;
+        orderIndex: number;
+        segment: "warmup" | "lesson" | "reinforcement" | "retry" | "summary";
+        status: "pending" | "active" | "completed" | "skipped";
+        knowledgeItemId: string | null;
+        questionTemplateId: string | null;
+        questionType: ExpectedQuestionType | null;
+        prompt: Record<string, unknown> | null;
+        answer: Record<string, unknown> | null;
+        sourceTaskId: string | null;
+        availableAtOrder: number | null;
+        result: SessionTaskResult | null;
+        completedAt: string | null;
+      }
+    >
+  >,
+  Expect<
+    Equal<
+      Shape<SessionSummaryRecord>,
+      {
+        completedTaskCount: number;
+        correctCount: number;
+        incorrectCount: number;
+        practicedItemIds: string[];
+        weakItemIds: string[];
+        retryTaskCount: number;
+        nextAction: string;
       }
     >
   >,
