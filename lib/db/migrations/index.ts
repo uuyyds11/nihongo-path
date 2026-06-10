@@ -1,12 +1,13 @@
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import { learningCoreMigration } from "@/lib/db/migrations/20260605-learning-core";
+import { dailyLoopMigration } from "@/lib/db/migrations/20260610-daily-loop";
 
 export interface Migration {
   id: string;
   statements: readonly string[];
 }
 
-export const migrations: Migration[] = [learningCoreMigration];
+export const migrations: Migration[] = [learningCoreMigration, dailyLoopMigration];
 
 export const MIGRATION_LOCK_NAME = "nihongo_path_schema_migrations";
 

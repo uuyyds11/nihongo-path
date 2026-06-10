@@ -1,7 +1,7 @@
 import type { Pool, PoolConnection } from "mysql2/promise";
 import { describe, expect, it, vi } from "vitest";
 import { learningCoreMigration } from "@/lib/db/migrations/20260605-learning-core";
-import { MIGRATION_LOCK_NAME, runMigrations } from "@/lib/db/migrations";
+import { MIGRATION_LOCK_NAME, migrations, runMigrations } from "@/lib/db/migrations";
 
 function createPool(
   connection: Pick<PoolConnection, "query" | "execute" | "release" | "destroy">
@@ -19,10 +19,11 @@ describe("runMigrations", () => {
       if (sql.includes("RELEASE_LOCK")) return Promise.resolve([[{ released: 1 }], []]);
       return Promise.resolve([[], []]);
     });
-    const execute = vi
-      .fn()
-      .mockResolvedValueOnce([[], []])
-      .mockResolvedValueOnce([{ affectedRows: 1 }, []]);
+    const execute = vi.fn().mockImplementation((sql: string) => {
+      if (sql.includes("SELECT id FROM schema_migrations")) return Promise.resolve([[], []]);
+      if (sql.includes("INSERT INTO schema_migrations")) return Promise.resolve([{ affectedRows: 1 }, []]);
+      return Promise.resolve([[], []]);
+    });
     const connection = {
       query,
       execute,
@@ -37,16 +38,21 @@ describe("runMigrations", () => {
       MIGRATION_LOCK_NAME,
     ]);
 
-    const markerCallIndex = execute.mock.calls.findIndex(([sql]) =>
-      String(sql).includes("INSERT INTO schema_migrations")
-    );
-    expect(markerCallIndex).toBeGreaterThan(-1);
-    const markerCallOrder = execute.mock.invocationCallOrder[markerCallIndex];
+    for (const migration of migrations) {
+      const markerCallIndex = execute.mock.calls.findIndex(
+        ([sql, params]) =>
+          String(sql).includes("INSERT INTO schema_migrations") &&
+          Array.isArray(params) &&
+          params[0] === migration.id
+      );
+      expect(markerCallIndex).toBeGreaterThan(-1);
+      const markerCallOrder = execute.mock.invocationCallOrder[markerCallIndex];
 
-    for (const statement of learningCoreMigration.statements) {
-      const ddlCallIndex = query.mock.calls.findIndex(([sql]) => sql === statement);
-      expect(ddlCallIndex).toBeGreaterThan(-1);
-      expect(query.mock.invocationCallOrder[ddlCallIndex]).toBeLessThan(markerCallOrder);
+      for (const statement of migration.statements) {
+        const ddlCallIndex = query.mock.calls.findIndex(([sql]) => sql === statement);
+        expect(ddlCallIndex).toBeGreaterThan(-1);
+        expect(query.mock.invocationCallOrder[ddlCallIndex]).toBeLessThan(markerCallOrder);
+      }
     }
   });
 
@@ -56,7 +62,12 @@ describe("runMigrations", () => {
         .fn()
         .mockResolvedValueOnce([[{ acquired: 1 }], []])
         .mockResolvedValueOnce([[{ released: 1 }], []]),
-      execute: vi.fn().mockResolvedValueOnce([[{ id: learningCoreMigration.id }], []]),
+      execute: vi.fn().mockImplementation((sql: string, params: unknown[]) => {
+        if (sql.includes("SELECT id FROM schema_migrations")) {
+          return Promise.resolve([[{ id: params[0] }], []]);
+        }
+        return Promise.resolve([[], []]);
+      }),
       release: vi.fn(),
       destroy: vi.fn(),
     } as unknown as Pick<PoolConnection, "query" | "execute" | "release" | "destroy">;
@@ -64,7 +75,11 @@ describe("runMigrations", () => {
 
     await runMigrations(pool);
 
-    expect(connection.query).not.toHaveBeenCalledWith(learningCoreMigration.statements[0]);
+    for (const migration of migrations) {
+      for (const statement of migration.statements) {
+        expect(connection.query).not.toHaveBeenCalledWith(statement);
+      }
+    }
     expect(connection.execute).not.toHaveBeenCalledWith(
       expect.stringContaining("INSERT INTO schema_migrations"),
       expect.anything()
@@ -112,7 +127,12 @@ describe("runMigrations", () => {
         .fn()
         .mockResolvedValueOnce([[{ acquired: 1 }], []])
         .mockRejectedValueOnce(releaseError),
-      execute: vi.fn().mockResolvedValueOnce([[{ id: learningCoreMigration.id }], []]),
+      execute: vi.fn().mockImplementation((sql: string, params: unknown[]) => {
+        if (sql.includes("SELECT id FROM schema_migrations")) {
+          return Promise.resolve([[{ id: params[0] }], []]);
+        }
+        return Promise.resolve([[], []]);
+      }),
       release: vi.fn(),
       destroy: vi.fn(),
     } as unknown as Pick<PoolConnection, "query" | "execute" | "release" | "destroy">;
@@ -129,7 +149,12 @@ describe("runMigrations", () => {
         .fn()
         .mockResolvedValueOnce([[{ acquired: 1 }], []])
         .mockResolvedValueOnce([[{ released: 0 }], []]),
-      execute: vi.fn().mockResolvedValueOnce([[{ id: learningCoreMigration.id }], []]),
+      execute: vi.fn().mockImplementation((sql: string, params: unknown[]) => {
+        if (sql.includes("SELECT id FROM schema_migrations")) {
+          return Promise.resolve([[{ id: params[0] }], []]);
+        }
+        return Promise.resolve([[], []]);
+      }),
       release: vi.fn(),
       destroy: vi.fn(),
     } as unknown as Pick<PoolConnection, "query" | "execute" | "release" | "destroy">;
