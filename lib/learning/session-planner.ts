@@ -14,6 +14,7 @@ export interface PlanDailySessionInput {
   now: string;
   dueItemIds: string[];
   weakItemIds: string[];
+  nextLessonItemIds: string[];
   knowledgeItems: KnowledgeItemRecord[];
   questionTemplatesByItemId: Map<string, QuestionTemplateRecord[]>;
 }
@@ -46,8 +47,11 @@ export function planDailySession(input: PlanDailySessionInput): SessionTaskRecor
 
   const usedItemIds = new Set(seeds.map((seed) => seed.itemId));
   const lessonBudget = Math.min(lessonBudgetFor(input.targetMinutes), questionBudget - seeds.length);
+  const orderedLessonItems = input.nextLessonItemIds
+    .map((itemId) => activeItems.find((item) => item.id === itemId))
+    .filter((item): item is KnowledgeItemRecord => item !== undefined);
 
-  for (const item of activeItems) {
+  for (const item of orderedLessonItems) {
     if (seeds.length >= questionBudget || lessonTaskCount(seeds) >= lessonBudget) {
       break;
     }

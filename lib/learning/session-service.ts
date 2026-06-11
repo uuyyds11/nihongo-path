@@ -5,6 +5,7 @@ import {
   mapQuestionTemplateRow,
   listQuestionTemplatesForItem,
 } from "@/lib/db/repositories/content-repository";
+import { getNextCurriculumLesson } from "@/lib/db/repositories/curriculum-repository";
 import {
   getDailyGoal,
   getSessionById,
@@ -44,6 +45,7 @@ import { insertDelayedRetry } from "@/lib/learning/session-retry";
 type PlanningData = Pick<
   PlanDailySessionInput,
   "dueItemIds" | "weakItemIds" | "knowledgeItems" | "questionTemplatesByItemId"
+  | "nextLessonItemIds"
 >;
 
 type SessionRepository<C> = {
@@ -507,6 +509,7 @@ async function loadPlanningInput(
     [userId],
   );
   const questionTemplatesByItemId = new Map<string, QuestionTemplateRecord[]>();
+  const nextLesson = await getNextCurriculumLesson(connection, userId);
 
   for (const row of templateRows) {
     const template = mapQuestionTemplateRow(row);
@@ -518,6 +521,12 @@ async function loadPlanningInput(
   return {
     dueItemIds: dueRows.map((row) => String(row.knowledgeItemId)),
     weakItemIds: weakRows.map((row) => String(row.knowledgeItemId)),
+    nextLessonItemIds:
+      nextLesson?.knowledgeItemIds ??
+      knowledgeRows
+        .map(mapKnowledgeItemRow)
+        .filter((item) => item.kind === "kana")
+        .map((item) => item.id),
     knowledgeItems: knowledgeRows.map(mapKnowledgeItemRow) as KnowledgeItemRecord[],
     questionTemplatesByItemId,
   };

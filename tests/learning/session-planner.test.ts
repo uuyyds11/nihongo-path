@@ -24,6 +24,7 @@ function plan(targetMinutes: DailyGoalMinutes, dueItemIds: string[] = [], weakIt
     now: "2026-06-10T09:00:00.000Z",
     dueItemIds,
     weakItemIds,
+    nextLessonItemIds: kanaCoreSeed.knowledgeItems.slice(0, 20).map((item) => item.id),
     knowledgeItems: kanaCoreSeed.knowledgeItems.slice(0, 20),
     questionTemplatesByItemId: templatesByItemId(),
   });
@@ -84,5 +85,31 @@ describe("planDailySession", () => {
     expect(questionTask?.questionType).toBeTruthy();
     expect(questionTask?.prompt).toEqual(expect.any(Object));
     expect(questionTask?.answer).toEqual(expect.any(Object));
+  });
+
+  it("keeps new lesson work inside the ordered next lesson", () => {
+    const nextLessonItemIds = ["kana-u", "kana-e"];
+    const tasks = planDailySession({
+      sessionId: "session-lesson",
+      userId: "user-1",
+      targetMinutes: 15,
+      date: "2026-06-10",
+      now: "2026-06-10T09:00:00.000Z",
+      dueItemIds: [],
+      weakItemIds: [],
+      nextLessonItemIds,
+      knowledgeItems: kanaCoreSeed.knowledgeItems.slice(0, 20),
+      questionTemplatesByItemId: templatesByItemId(),
+    });
+    const lessonItemIds = tasks
+      .filter((task) => task.segment === "lesson")
+      .map((task) => task.knowledgeItemId);
+
+    expect(lessonItemIds).toEqual(nextLessonItemIds);
+    expect(
+      tasks
+        .filter((task) => task.segment === "reinforcement")
+        .every((task) => nextLessonItemIds.includes(task.knowledgeItemId ?? "")),
+    ).toBe(true);
   });
 });

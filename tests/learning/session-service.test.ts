@@ -91,6 +91,7 @@ function createHarness(options: {
     loadPlanningInput: vi.fn().mockResolvedValue({
       dueItemIds: [],
       weakItemIds: [],
+      nextLessonItemIds: [],
       knowledgeItems: [],
       questionTemplatesByItemId: new Map(),
     }),
