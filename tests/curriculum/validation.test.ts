@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import type { CurriculumTopicDefinition } from "@/lib/curriculum/types";
+import { validateCurriculum } from "@/lib/curriculum/validate";
+
+function validTopic(): CurriculumTopicDefinition {
+  return {
+    topic: {
+      id: "topic-test",
+      courseId: "course-n5",
+      code: "test",
+      title: "测试主题",
+      description: "用于课程校验测试。",
+      orderIndex: 2,
+      prerequisiteTopicId: "topic-kana-foundation",
+      masteryWeights: {
+        vocabulary: 0.4,
+        kanji: 0.1,
+        grammar: 0.2,
+        listening: 0.2,
+        speaking: 0.1,
+      },
+      active: true,
+    },
+    lessons: [
+      {
+        id: "lesson-test-1",
+        topicId: "topic-test",
+        code: "lesson-1",
+        title: "第一课",
+        description: "测试课程。",
+        orderIndex: 1,
+        estimatedMinutes: 5,
+        active: true,
+        items: [{ knowledgeItemId: "word-test", orderIndex: 1, role: "teach" }],
+      },
+    ],
+    knowledgeItems: [
+      {
+        id: "word-test",
+        topicId: "topic-test",
+        kind: "vocabulary",
+        slug: "test",
+        title: "テスト",
+        content: { meaning: "测试" },
+        difficulty: 1,
+        primarySkill: "vocabulary",
+        active: true,
+      },
+    ],
+    questionTemplates: [
+      {
+        id: "question-test-recall",
+        primaryKnowledgeItemId: "word-test",
+        questionType: "typed_recall",
+        prompt: { text: "テスト", instruction: "输入中文意思" },
+        answer: { accepted: ["测试"] },
+        explanationId: "explanation-test",
+        difficulty: 1,
+        active: true,
+      },
+      {
+        id: "question-test-choice",
+        primaryKnowledgeItemId: "word-test",
+        questionType: "multiple_choice",
+        prompt: { text: "テスト", choices: ["测试", "学习"] },
+        answer: { accepted: ["测试"] },
+        explanationId: "explanation-test",
+        difficulty: 1.1,
+        active: true,
+      },
+    ],
+    explanations: [
+      {
+        id: "explanation-test",
+        knowledgeItemId: "word-test",
+        title: "テスト",
+        summary: "表示测试。",
+        detail: "外来语 test 的片假名写法。",
+        examples: [{ japanese: "テストです。", meaning: "是测试。" }],
+      },
+    ],
+    confusionLinks: [],
+  };
+}
+
+describe("curriculum validation", () => {
+  it("accepts a complete topic", () => {
+    expect(validateCurriculum([validTopic()])).toEqual([]);
+  });
+
+  it("rejects duplicate identifiers", () => {
+    const topic = validTopic();
+    expect(validateCurriculum([topic, topic])).toContainEqual(
+      expect.objectContaining({ code: "duplicate_id", id: "topic-test" }),
+    );
+  });
+
+  it("requires two distinct active question types per item", () => {
+    const topic = validTopic();
+    topic.questionTemplates = topic.questionTemplates.slice(0, 1);
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({
+        code: "insufficient_question_types",
+        id: "word-test",
+      }),
+    );
+  });
+
+  it("rejects broken lesson item references", () => {
+    const topic = validTopic();
+    topic.lessons[0].items[0].knowledgeItemId = "word-missing";
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({ code: "broken_reference", id: "word-missing" }),
+    );
+  });
+
+  it("rejects templates without accepted answers", () => {
+    const topic = validTopic();
+    topic.questionTemplates[0].answer = { accepted: [] };
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({
+        code: "missing_answer",
+        id: "question-test-recall",
+      }),
+    );
+  });
+});
