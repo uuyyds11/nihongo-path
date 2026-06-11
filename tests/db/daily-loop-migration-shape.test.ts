@@ -7,6 +7,7 @@ describe("daily loop migration", () => {
     expect(migrations.map((migration) => migration.id)).toEqual([
       "20260605_learning_core",
       "20260610_daily_loop",
+      "20260611_n5_curriculum",
     ]);
   });
 
