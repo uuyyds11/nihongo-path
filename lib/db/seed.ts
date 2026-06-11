@@ -2,6 +2,8 @@ import type { Pool } from "mysql2/promise";
 import { allKana } from "@/lib/content/kana";
 import { kanaCoreSeed } from "@/lib/content/kana-learning-core";
 import { n5Grammar, n5Vocabulary } from "@/lib/content/n5";
+import { n5Curriculum } from "@/lib/curriculum";
+import { assertValidCurriculum } from "@/lib/curriculum/validate";
 
 export async function seedLearningCore(db: Pool) {
   const now = new Date();
@@ -103,6 +105,169 @@ export async function seedLearningCore(db: Pool) {
   }
 }
 
+export async function seedN5Curriculum(db: Pool) {
+  assertValidCurriculum([...n5Curriculum]);
+
+  for (const definition of n5Curriculum) {
+    const { topic } = definition;
+    await db.execute(
+      `INSERT INTO topics
+        (id, courseId, code, title, description, orderIndex, prerequisiteTopicId, masteryWeightsJson, active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         title = VALUES(title),
+         description = VALUES(description),
+         orderIndex = VALUES(orderIndex),
+         prerequisiteTopicId = VALUES(prerequisiteTopicId),
+         masteryWeightsJson = VALUES(masteryWeightsJson),
+         active = VALUES(active)`,
+      [
+        topic.id,
+        topic.courseId,
+        topic.code,
+        topic.title,
+        topic.description,
+        topic.orderIndex,
+        topic.prerequisiteTopicId,
+        JSON.stringify(topic.masteryWeights),
+        topic.active ? 1 : 0,
+      ],
+    );
+
+    for (const item of definition.knowledgeItems) {
+      await db.execute(
+        `INSERT INTO knowledge_items
+          (id, topicId, kind, slug, title, contentJson, difficulty, primarySkill, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title),
+           contentJson = VALUES(contentJson),
+           difficulty = VALUES(difficulty),
+           primarySkill = VALUES(primarySkill),
+           active = VALUES(active)`,
+        [
+          item.id,
+          item.topicId,
+          item.kind,
+          item.slug,
+          item.title,
+          JSON.stringify(item.content),
+          item.difficulty,
+          item.primarySkill,
+          item.active ? 1 : 0,
+        ],
+      );
+    }
+
+    for (const lessonDefinition of definition.lessons) {
+      await db.execute(
+        `INSERT INTO lesson_units
+          (id, topicId, code, title, description, orderIndex, estimatedMinutes, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title),
+           description = VALUES(description),
+           orderIndex = VALUES(orderIndex),
+           estimatedMinutes = VALUES(estimatedMinutes),
+           active = VALUES(active)`,
+        [
+          lessonDefinition.id,
+          lessonDefinition.topicId,
+          lessonDefinition.code,
+          lessonDefinition.title,
+          lessonDefinition.description,
+          lessonDefinition.orderIndex,
+          lessonDefinition.estimatedMinutes,
+          lessonDefinition.active ? 1 : 0,
+        ],
+      );
+      await db.execute("DELETE FROM lesson_unit_items WHERE lessonUnitId = ?", [
+        lessonDefinition.id,
+      ]);
+
+      for (const item of lessonDefinition.items) {
+        await db.execute(
+          `INSERT INTO lesson_unit_items
+            (lessonUnitId, knowledgeItemId, orderIndex, role)
+           VALUES (?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+             orderIndex = VALUES(orderIndex),
+             role = VALUES(role)`,
+          [
+            lessonDefinition.id,
+            item.knowledgeItemId,
+            item.orderIndex,
+            item.role,
+          ],
+        );
+      }
+    }
+
+    for (const template of definition.questionTemplates) {
+      await db.execute(
+        `INSERT INTO question_templates
+          (id, primaryKnowledgeItemId, questionType, promptJson, answerJson, explanationId, difficulty, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           promptJson = VALUES(promptJson),
+           answerJson = VALUES(answerJson),
+           explanationId = VALUES(explanationId),
+           difficulty = VALUES(difficulty),
+           active = VALUES(active)`,
+        [
+          template.id,
+          template.primaryKnowledgeItemId,
+          template.questionType,
+          JSON.stringify(template.prompt),
+          JSON.stringify(template.answer),
+          template.explanationId,
+          template.difficulty,
+          template.active ? 1 : 0,
+        ],
+      );
+    }
+
+    for (const explanation of definition.explanations) {
+      await db.execute(
+        `INSERT INTO explanations
+          (id, knowledgeItemId, title, summary, detail, examplesJson)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title),
+           summary = VALUES(summary),
+           detail = VALUES(detail),
+           examplesJson = VALUES(examplesJson)`,
+        [
+          explanation.id,
+          explanation.knowledgeItemId,
+          explanation.title,
+          explanation.summary,
+          explanation.detail,
+          JSON.stringify(explanation.examples),
+        ],
+      );
+    }
+
+    for (const link of definition.confusionLinks) {
+      await db.execute(
+        `INSERT INTO confusion_links
+          (id, sourceKnowledgeItemId, targetKnowledgeItemId, reason, contrast)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           reason = VALUES(reason),
+           contrast = VALUES(contrast)`,
+        [
+          link.id,
+          link.sourceKnowledgeItemId,
+          link.targetKnowledgeItemId,
+          link.reason,
+          link.contrast,
+        ],
+      );
+    }
+  }
+}
+
 export async function seedDatabase(db: Pool) {
   const now = new Date().toISOString();
 
@@ -168,4 +333,5 @@ export async function seedDatabase(db: Pool) {
   }
 
   await seedLearningCore(db);
+  await seedN5Curriculum(db);
 }
