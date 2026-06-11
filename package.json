@@ -10,7 +10,8 @@
     "e2e": "playwright test",
     "db:migrate": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/migrate-learning-core.ts",
     "db:verify": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-learning-core.ts",
-    "db:verify:daily-loop": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-daily-loop.ts"
+    "db:verify:daily-loop": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-daily-loop.ts",
+    "db:verify:n5-curriculum": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-n5-curriculum.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.1.8",
