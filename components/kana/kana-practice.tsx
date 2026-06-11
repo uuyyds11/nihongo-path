@@ -1,9 +1,9 @@
 "use client";
 
-import { CheckCircle2, Mic, RotateCcw, Square, Volume2 } from "lucide-react";
+import { CheckCircle2, Mic, RotateCcw, Square } from "lucide-react";
 import { useMemo, useState } from "react";
+import { KanaAudioPlayer } from "@/components/kana/kana-audio-player";
 import { usePronunciationRecorder } from "@/components/kana/use-pronunciation-recorder";
-import { useSpeechSynthesis } from "@/components/kana/use-speech-synthesis";
 import type { KanaItem, PronunciationProgressRecord, PronunciationStatus } from "@/lib/learning/types";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +27,6 @@ export function KanaPractice({
   const [selected, setSelected] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const speech = useSpeechSynthesis();
   const recorder = usePronunciationRecorder();
   const options = useMemo(() => {
     const rotated = [...allKana.slice(currentIndex + 1), ...allKana.slice(0, currentIndex + 1)];
@@ -104,14 +103,7 @@ export function KanaPractice({
           )}
 
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-950 hover:border-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-              onClick={() => speech.speak(current)}
-            >
-              <Volume2 aria-hidden="true" className="size-4" strokeWidth={1.8} />
-              {speech.isSpeaking ? "播放中" : "播放标准音"}
-            </button>
+            <KanaAudioPlayer audioKey={current.audioKey} />
             <button
               type="button"
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-950 hover:border-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
@@ -175,11 +167,6 @@ export function KanaPractice({
           <p className="text-sm text-stone-500">声音类型：{current.soundType}</p>
           {pronunciationProgress?.status === "needs_practice" ? (
             <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800">上次发音还不稳，建议再跟读一次。</p>
-          ) : null}
-          {speech.message ? (
-            <p className={cn("rounded-lg border p-3 text-sm", speech.message.tone === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-stone-200 bg-stone-50 text-stone-600")}>
-              {speech.message.text}
-            </p>
           ) : null}
           {recorder.error ? <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{recorder.error}</p> : null}
           {saveMessage ? <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{saveMessage}</p> : null}
