@@ -134,7 +134,11 @@ describe("session service", () => {
 
     await expect(
       service.getOrCreateTodaySession({ userId: "user-1", date: "2026-06-11" }),
-    ).resolves.toEqual({ session: existing, tasks: storedTasks });
+    ).resolves.toEqual({
+      session: existing,
+      tasks: storedTasks,
+      goal: expect.objectContaining({ targetMinutes: 15 }),
+    });
     expect(planner.loadPlanningInput).not.toHaveBeenCalled();
     expect(repository.insertStudySession).not.toHaveBeenCalled();
   });
@@ -149,6 +153,7 @@ describe("session service", () => {
 
     expect(result.session.id).toBe("session-new");
     expect(result.tasks).toEqual(storedTasks);
+    expect(result.goal.targetMinutes).toBe(15);
     expect(planner.loadPlanningInput).toHaveBeenCalled();
     expect(repository.insertStudySession).toHaveBeenCalledOnce();
     expect(repository.insertSessionTasks).toHaveBeenCalledWith(expect.anything(), storedTasks);

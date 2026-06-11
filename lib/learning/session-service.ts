@@ -130,7 +130,11 @@ const productionService = createSessionService({
 export function getOrCreateTodaySession(input: {
   userId: string;
   date?: string;
-}): Promise<{ session: StudySessionRecord; tasks: SessionTaskRecord[] }> {
+}): Promise<{
+  session: StudySessionRecord;
+  tasks: SessionTaskRecord[];
+  goal: DailyGoalRecord;
+}> {
   return productionService.getOrCreateTodaySession(input);
 }
 
@@ -174,6 +178,9 @@ function createSessionService<C>(dependencies: SessionServiceDependencies<C>) {
       return dependencies.transaction(async (connection) => {
         const now = dependencies.now();
         const date = input.date ?? now.toISOString().slice(0, 10);
+        const goal =
+          (await dependencies.repository.getDailyGoal(connection, input.userId)) ??
+          createDefaultGoal(input.userId, now);
         const existing = await dependencies.repository.getTodaySession(
           connection,
           input.userId,
@@ -184,12 +191,10 @@ function createSessionService<C>(dependencies: SessionServiceDependencies<C>) {
           return {
             session: existing,
             tasks: await dependencies.repository.listSessionTasks(connection, existing.id),
+            goal,
           };
         }
 
-        const goal =
-          (await dependencies.repository.getDailyGoal(connection, input.userId)) ??
-          createDefaultGoal(input.userId, now);
         const id = dependencies.createId();
         const session: StudySessionRecord = {
           id,
@@ -218,7 +223,7 @@ function createSessionService<C>(dependencies: SessionServiceDependencies<C>) {
         await dependencies.repository.insertStudySession(connection, session);
         await dependencies.repository.insertSessionTasks(connection, tasks);
 
-        return { session, tasks };
+        return { session, tasks, goal };
       });
     },
 

@@ -8,17 +8,17 @@ export function TodayCard({ tasks }: { tasks: DailyTask[] }) {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(340px,1fr)] xl:items-end">
         <div>
           <p className="text-sm font-semibold text-red-800">今日路线</p>
-          <h1 className="mt-3 max-w-2xl text-balance text-4xl font-semibold leading-tight text-stone-950 sm:text-5xl">
-            从一段短而专注的学习开始。
+          <h1 className="mt-3 max-w-2xl text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
+            今天从下一道题开始。
           </h1>
           <p className="mt-4 max-w-[60ch] text-pretty text-base leading-7 text-stone-600">
-            先复习，再学习和练习，最后用小测收尾。
+            到期复习会排在前面，答错的内容稍后再练。进度会自动保存，随时可以回来继续。
           </p>
           <Link
             href="/today"
             className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
           >
-            开始今日学习
+            开始或继续学习
             <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />
           </Link>
         </div>

@@ -1,22 +1,22 @@
 import { AppShell } from "@/components/app-shell";
 import { TodayFlow } from "@/components/learning/today-flow";
-import { getDashboardData } from "@/lib/app-data";
 
 export const dynamic = "force-dynamic";
 
-export default async function TodayPage() {
-  const data = await getDashboardData();
-
+export default function TodayPage() {
   return (
     <AppShell>
       <main className="grid max-w-5xl gap-5">
         <section>
           <p className="text-sm font-semibold text-red-800">今日学习</p>
-          <h1 className="mt-2 max-w-3xl text-balance text-4xl font-semibold leading-tight text-stone-950 sm:text-5xl">
-            按步骤完成今天这一轮。
+          <h1 className="mt-2 max-w-3xl text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
+            从下一道题开始。
           </h1>
+          <p className="mt-3 max-w-[62ch] text-pretty leading-7 text-stone-600">
+            系统会先安排到期复习，再加入新内容和巩固练习。答错的内容会在稍后换一种形式回来。
+          </p>
         </section>
-        <TodayFlow tasks={data.plan.tasks} />
+        <TodayFlow />
       </main>
     </AppShell>
   );
