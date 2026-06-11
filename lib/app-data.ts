@@ -1,6 +1,10 @@
 import { allKana, kanaRows } from "@/lib/content/kana";
-import { n5Grammar, n5Vocabulary } from "@/lib/content/n5";
 import { queryRows } from "@/lib/db/client";
+import { getDb } from "@/lib/db/pool";
+import {
+  getCurriculumTopicDetail,
+  listCurriculumTopics,
+} from "@/lib/db/repositories/curriculum-repository";
 import { buildDailyPlan } from "@/lib/learning/daily-plan";
 import { basicKanaIds, isKanaPhaseComplete, voicedKanaIds } from "@/lib/learning/kana-srs";
 import type {
@@ -72,12 +76,27 @@ export async function getDashboardData() {
   };
 }
 
-export function getLibraryData() {
-  return {
-    kanaCount: allKana.length,
-    vocabulary: n5Vocabulary,
-    grammar: n5Grammar,
-  };
+export async function getCurriculumLibraryData() {
+  const db = await getDb();
+  const connection = await db.getConnection();
+  try {
+    return {
+      kanaCount: allKana.length,
+      topics: await listCurriculumTopics(connection),
+    };
+  } finally {
+    connection.release();
+  }
+}
+
+export async function getCurriculumTopicPageData(topicCode: string) {
+  const db = await getDb();
+  const connection = await db.getConnection();
+  try {
+    return await getCurriculumTopicDetail(connection, topicCode);
+  } finally {
+    connection.release();
+  }
 }
 
 export async function getKanaPageData() {
