@@ -11,8 +11,8 @@ export function StatsStrip({
 }) {
   const stats = [
     { label: "连续学习", value: `${streak} 天` },
-    { label: "已掌握假名", value: `${completedKanaCount}/${totalKanaCount}` },
-    { label: "待复习", value: `${dueReviewCount}` },
+    { label: "熟练假名", value: `${completedKanaCount}/${totalKanaCount}` },
+    { label: "到期复习", value: `${dueReviewCount}` },
   ];
 
   return (

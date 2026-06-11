@@ -20,6 +20,11 @@ export interface CurriculumTopicSummary {
   itemCount: number;
 }
 
+export interface CurriculumTopicProgress extends CurriculumTopicSummary {
+  startedItemCount: number;
+  completedItemCount: number;
+}
+
 export interface CurriculumLessonDetail {
   id: string;
   code: string;
@@ -52,6 +57,39 @@ export function mapCurriculumTopicSummaryRow(row: unknown): CurriculumTopicSumma
     lessonCount: Number(value.lessonCount),
     itemCount: Number(value.itemCount),
   };
+}
+
+export function mapCurriculumTopicProgressRow(row: unknown): CurriculumTopicProgress {
+  return {
+    ...mapCurriculumTopicSummaryRow(row),
+    startedItemCount: Number((row as Record<string, unknown>).startedItemCount),
+    completedItemCount: Number((row as Record<string, unknown>).completedItemCount),
+  };
+}
+
+export async function listCurriculumTopicProgress(
+  connection: PoolConnection,
+  userId: string,
+): Promise<CurriculumTopicProgress[]> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT t.id, t.code, t.title, t.description, t.orderIndex,
+            COUNT(DISTINCT lu.id) AS lessonCount,
+            COUNT(DISTINCT ki.id) AS itemCount,
+            COUNT(DISTINCT CASE WHEN ms.knowledgeItemId IS NOT NULL THEN ki.id END) AS startedItemCount,
+            COUNT(DISTINCT CASE WHEN ms.level IN ('proficient', 'mastered') THEN ki.id END) AS completedItemCount
+     FROM topics t
+     LEFT JOIN lesson_units lu ON lu.topicId = t.id AND lu.active = 1
+     LEFT JOIN lesson_unit_items li ON li.lessonUnitId = lu.id
+     LEFT JOIN knowledge_items ki ON ki.id = li.knowledgeItemId AND ki.active = 1
+     LEFT JOIN mastery_states ms ON ms.userId = ? AND ms.knowledgeItemId = ki.id
+     WHERE t.courseId = 'course-n5'
+       AND t.id <> 'topic-kana-foundation'
+       AND t.active = 1
+     GROUP BY t.id, t.code, t.title, t.description, t.orderIndex
+     ORDER BY t.orderIndex ASC`,
+    [userId],
+  );
+  return rows.map(mapCurriculumTopicProgressRow);
 }
 
 export async function listCurriculumTopics(

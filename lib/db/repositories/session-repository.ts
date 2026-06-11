@@ -312,3 +312,31 @@ export async function updateSessionTaskResult(
     ]
   );
 }
+
+export async function listCompletedStudyDates(
+  connection: PoolConnection,
+  userId: string,
+): Promise<string[]> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT DISTINCT DATE_FORMAT(\`date\`, '%Y-%m-%d') AS studyDate
+     FROM study_sessions
+     WHERE userId = ? AND status = 'completed'
+     ORDER BY studyDate DESC`,
+    [userId],
+  );
+  return rows.map((row) => String(row.studyDate));
+}
+
+export async function countDueMemoryStates(
+  connection: PoolConnection,
+  userId: string,
+  now: string,
+): Promise<number> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT COUNT(DISTINCT knowledgeItemId) AS dueCount
+     FROM memory_states
+     WHERE userId = ? AND dueAt <= ?`,
+    [userId, now],
+  );
+  return Number(rows[0]?.dueCount ?? 0);
+}
