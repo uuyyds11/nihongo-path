@@ -161,6 +161,21 @@ export async function getTodaySession(
   return rows[0] === undefined ? undefined : mapStudySessionRow(rows[0]);
 }
 
+export async function getSessionById(
+  connection: PoolConnection,
+  sessionId: string
+): Promise<StudySessionRecord | undefined> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT id, userId, \`date\`, status, targetMinutes, startedAt, completedAt, summaryJson
+     FROM study_sessions
+     WHERE id = ?
+     LIMIT 1`,
+    [sessionId]
+  );
+
+  return rows[0] === undefined ? undefined : mapStudySessionRow(rows[0]);
+}
+
 export async function insertStudySession(
   connection: PoolConnection,
   session: StudySessionRecord
@@ -264,6 +279,20 @@ export async function insertSessionTasks(
       ]
     );
   }
+}
+
+export async function replaceSessionTasks(
+  connection: PoolConnection,
+  tasks: SessionTaskRecord[]
+): Promise<void> {
+  const sessionId = tasks[0]?.sessionId;
+
+  if (sessionId === undefined) {
+    return;
+  }
+
+  await connection.execute("DELETE FROM session_tasks WHERE sessionId = ?", [sessionId]);
+  await insertSessionTasks(connection, tasks);
 }
 
 export async function updateSessionTaskResult(
