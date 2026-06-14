@@ -8,7 +8,9 @@ export type CurriculumValidationCode =
   | "insufficient_question_types"
   | "duplicate_question_type"
   | "empty_lesson"
-  | "invalid_order";
+  | "invalid_order"
+  | "missing_grammar_metadata"
+  | "missing_audio_metadata";
 
 export interface CurriculumValidationIssue {
   code: CurriculumValidationCode;
@@ -107,6 +109,32 @@ function validateTopic(
         "missing_explanation",
         item.id,
         "Knowledge item requires an explanation with at least one example.",
+      );
+    }
+    if (
+      definition.topic.courseId === "course-n4" &&
+      item.kind === "grammar" &&
+      (!item.content.pattern ||
+        !item.content.connection ||
+        !item.content.commonMistake)
+    ) {
+      addIssue(
+        issues,
+        "missing_grammar_metadata",
+        item.id,
+        "N4 grammar requires pattern, connection, and commonMistake.",
+      );
+    }
+    if (
+      definition.topic.courseId === "course-n4" &&
+      (item.kind === "listening" || item.kind === "speaking") &&
+      (!item.content.reading || !item.content.example)
+    ) {
+      addIssue(
+        issues,
+        "missing_audio_metadata",
+        item.id,
+        "N4 audio content requires reading and example text.",
       );
     }
   }

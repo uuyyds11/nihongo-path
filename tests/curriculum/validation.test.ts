@@ -94,6 +94,40 @@ describe("curriculum validation", () => {
     expect(validateCurriculum([topic])).toEqual([]);
   });
 
+  it("requires N4 grammar metadata", () => {
+    const topic = validTopic();
+    topic.topic.courseId = "course-n4";
+    topic.knowledgeItems[0] = {
+      ...topic.knowledgeItems[0],
+      kind: "grammar",
+      primarySkill: "grammar",
+      content: { meaning: "测试语法" },
+    };
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({
+        code: "missing_grammar_metadata",
+        id: "word-test",
+      }),
+    );
+  });
+
+  it("requires N4 listening and speaking text metadata", () => {
+    const topic = validTopic();
+    topic.topic.courseId = "course-n4";
+    topic.knowledgeItems[0] = {
+      ...topic.knowledgeItems[0],
+      kind: "listening",
+      primarySkill: "listening",
+      content: { meaning: "测试听力" },
+    };
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({
+        code: "missing_audio_metadata",
+        id: "word-test",
+      }),
+    );
+  });
+
   it("rejects duplicate identifiers", () => {
     const topic = validTopic();
     expect(validateCurriculum([topic, topic])).toContainEqual(

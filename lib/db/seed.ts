@@ -2,7 +2,16 @@ import type { Pool } from "mysql2/promise";
 import { allKana } from "@/lib/content/kana";
 import { kanaCoreSeed } from "@/lib/content/kana-learning-core";
 import { n5Grammar, n5Vocabulary } from "@/lib/content/n5";
-import { n5Curriculum } from "@/lib/curriculum";
+import {
+  allCurriculum,
+  curriculumCourses,
+  n4Curriculum,
+  n5Curriculum,
+} from "@/lib/curriculum";
+import type {
+  CurriculumCourseDefinition,
+  CurriculumTopicDefinition,
+} from "@/lib/curriculum/types";
 import { assertValidCurriculum } from "@/lib/curriculum/validate";
 
 export async function seedLearningCore(db: Pool) {
@@ -108,7 +117,45 @@ export async function seedLearningCore(db: Pool) {
 export async function seedN5Curriculum(db: Pool) {
   assertValidCurriculum([...n5Curriculum]);
 
-  for (const definition of n5Curriculum) {
+  await seedCurriculumTopics(db, n5Curriculum);
+}
+
+export async function seedN4Curriculum(db: Pool) {
+  assertValidCurriculum([...allCurriculum]);
+  await upsertCourse(db, curriculumCourses[1]);
+  await seedCurriculumTopics(db, n4Curriculum);
+}
+
+async function upsertCourse(db: Pool, course: CurriculumCourseDefinition) {
+  const now = new Date();
+  await db.execute(
+    `INSERT INTO courses
+      (id, code, title, description, targetLevel, active, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       title = VALUES(title),
+       description = VALUES(description),
+       targetLevel = VALUES(targetLevel),
+       active = VALUES(active),
+       updatedAt = VALUES(updatedAt)`,
+    [
+      course.id,
+      course.code,
+      course.title,
+      course.description,
+      course.targetLevel,
+      1,
+      now,
+      now,
+    ],
+  );
+}
+
+async function seedCurriculumTopics(
+  db: Pool,
+  definitions: readonly CurriculumTopicDefinition[],
+) {
+  for (const definition of definitions) {
     const { topic } = definition;
     await db.execute(
       `INSERT INTO topics
@@ -334,4 +381,5 @@ export async function seedDatabase(db: Pool) {
 
   await seedLearningCore(db);
   await seedN5Curriculum(db);
+  await seedN4Curriculum(db);
 }
