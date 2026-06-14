@@ -114,8 +114,9 @@ function templatesFor(
     return [
       template(input, explanationId, "speaking_self_rating", {
         text: input.example,
-        instruction: "朗读句子并输入“完成”",
-      }, ["完成"]),
+        instruction: "先听示范、逐段跟读，再完成口语自评",
+        coachKnowledgeItemId: input.id,
+      }, ["steady"]),
       template(input, explanationId, "sentence_order", {
         text: input.example,
         instruction: "输入完整句子",

@@ -1,5 +1,7 @@
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
 import Link from "next/link";
+import { PronunciationCoach } from "@/components/pronunciation/pronunciation-coach";
+import { getPronunciationCoach } from "@/lib/curriculum/pronunciation-coach";
 import type { CurriculumTopicDetail } from "@/lib/db/repositories/curriculum-repository";
 
 const kindLabels = {
@@ -72,7 +74,10 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
               </header>
 
               <div className="divide-y divide-stone-200">
-                {lesson.items.map(({ knowledgeItem, explanation, confusionLinks }) => (
+                {lesson.items.map(({ knowledgeItem, explanation, confusionLinks }) => {
+                  const pronunciationCoach = getPronunciationCoach(knowledgeItem.id);
+
+                  return (
                   <article key={knowledgeItem.id} className="grid gap-3 py-5 sm:grid-cols-[120px_minmax(0,1fr)]">
                     <div>
                       <span className="inline-flex rounded-md bg-stone-200 px-2 py-1 text-xs font-semibold text-stone-700">
@@ -102,9 +107,21 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
                           <strong>注意：</strong>{link.contrast}
                         </p>
                       ))}
+                      {knowledgeItem.kind === "speaking" ? (
+                        <div className="mt-6 border-t border-stone-200 pt-6">
+                          {pronunciationCoach ? (
+                            <PronunciationCoach coach={pronunciationCoach} />
+                          ) : (
+                            <p className="text-pretty text-sm text-stone-600">
+                              这节口语的发音教练内容暂时不可用。
+                            </p>
+                          )}
+                        </div>
+                      ) : null}
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
           ))}

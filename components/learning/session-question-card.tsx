@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, useMemo, useRef, useState } from "react";
+import React, { FormEvent, useMemo, useRef, useState } from "react";
+import { PronunciationCoach } from "@/components/pronunciation/pronunciation-coach";
+import { getPronunciationCoach } from "@/lib/curriculum/pronunciation-coach";
 import type { SessionTaskRecord } from "@/lib/learning/core-types";
 
 interface SessionQuestionCardProps {
@@ -29,6 +31,10 @@ export function SessionQuestionCard({
   const [answer, setAnswer] = useState("");
   const startedAt = useRef(Date.now());
   const prompt = useMemo(() => readPrompt(task), [task]);
+  const pronunciationCoach =
+    task.questionType === "speaking_self_rating" && task.knowledgeItemId
+      ? getPronunciationCoach(task.knowledgeItemId)
+      : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,6 +45,18 @@ export function SessionQuestionCard({
     }
 
     await onSubmit(normalized, Date.now() - startedAt.current);
+  }
+
+  if (pronunciationCoach) {
+    return (
+      <PronunciationCoach
+        coach={pronunciationCoach}
+        disabled={disabled}
+        onAssess={(assessment) =>
+          onSubmit(assessment, Date.now() - startedAt.current)
+        }
+      />
+    );
   }
 
   return (

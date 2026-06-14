@@ -64,5 +64,18 @@ describe("N5 pronunciation coaches", () => {
       }
     }
   });
-});
 
+  it("uses steady as the canonical successful speaking assessment", () => {
+    for (const topic of n5Curriculum) {
+      const speakingTemplates = topic.questionTemplates.filter(
+        (template) => template.questionType === "speaking_self_rating",
+      );
+      for (const template of speakingTemplates) {
+        expect(template.answer).toEqual({ accepted: ["steady"] });
+        expect(template.prompt.coachKnowledgeItemId).toBe(
+          template.primaryKnowledgeItemId,
+        );
+      }
+    }
+  });
+});
