@@ -1,5 +1,8 @@
 import { familyDailyLifeTopic } from "@/lib/curriculum/topics/family-daily-life";
 import { greetingsTopic } from "@/lib/curriculum/topics/greetings";
+import { experiencesPlansTopic } from "@/lib/curriculum/topics/n4/experiences-plans";
+import { requestsRulesTopic } from "@/lib/curriculum/topics/n4/requests-rules";
+import { verbFormsTopic } from "@/lib/curriculum/topics/n4/verb-forms";
 import { numbersTimeTopic } from "@/lib/curriculum/topics/numbers-time";
 import type { CurriculumCourseDefinition } from "@/lib/curriculum/types";
 
@@ -27,3 +30,11 @@ export const n5Curriculum = [
   numbersTimeTopic,
   familyDailyLifeTopic,
 ] as const;
+
+export const n4Curriculum = [
+  verbFormsTopic,
+  experiencesPlansTopic,
+  requestsRulesTopic,
+] as const;
+
+export const allCurriculum = [...n5Curriculum, ...n4Curriculum] as const;
