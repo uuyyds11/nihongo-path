@@ -8,6 +8,7 @@ describe("daily loop migration", () => {
       "20260605_learning_core",
       "20260610_daily_loop",
       "20260611_n5_curriculum",
+      "20260614-n4-curriculum",
     ]);
   });
 
