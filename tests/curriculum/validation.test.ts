@@ -88,6 +88,12 @@ describe("curriculum validation", () => {
     expect(validateCurriculum([validTopic()])).toEqual([]);
   });
 
+  it("accepts an N4 topic course identifier", () => {
+    const topic = validTopic();
+    topic.topic.courseId = "course-n4";
+    expect(validateCurriculum([topic])).toEqual([]);
+  });
+
   it("rejects duplicate identifiers", () => {
     const topic = validTopic();
     expect(validateCurriculum([topic, topic])).toContainEqual(

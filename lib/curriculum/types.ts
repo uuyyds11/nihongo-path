@@ -5,6 +5,17 @@ import type {
 } from "@/lib/learning/core-types";
 
 export type LessonItemRole = "teach" | "example" | "practice";
+export type CurriculumCourseId = "course-n5" | "course-n4";
+export type CurriculumCourseCode = "n5" | "n4";
+
+export interface CurriculumCourseDefinition {
+  id: CurriculumCourseId;
+  code: CurriculumCourseCode;
+  title: string;
+  description: string;
+  targetLevel: "N5" | "N4";
+  orderIndex: number;
+}
 
 export interface CurriculumLessonDefinition {
   id: string;
@@ -48,7 +59,7 @@ export interface CurriculumConfusionDefinition {
 export interface CurriculumTopicDefinition {
   topic: {
     id: string;
-    courseId: "course-n5";
+    courseId: CurriculumCourseId;
     code: string;
     title: string;
     description: string;
