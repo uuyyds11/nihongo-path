@@ -19,7 +19,7 @@ export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
           每一步，都由真实学习记录点亮。
         </h2>
       </div>
-      <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {stages.map((stage) => {
           const content = (
             <>

@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 import { PronunciationCoach } from "@/components/pronunciation/pronunciation-coach";
 import { getPronunciationCoach } from "@/lib/curriculum/pronunciation-coach";
 import type { CurriculumTopicDetail } from "@/lib/db/repositories/curriculum-repository";
@@ -24,7 +25,9 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
           <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.8} />
           返回课程资料库
         </Link>
-        <p className="mt-5 text-sm font-semibold text-red-800">JLPT N5 主题课程</p>
+        <p className="mt-5 text-sm font-semibold text-red-800">
+          {topic.courseTitle} 主题课程
+        </p>
         <h1 className="mt-2 max-w-3xl text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
           {topic.title}
         </h1>

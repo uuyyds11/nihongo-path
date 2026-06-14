@@ -1,16 +1,20 @@
 import { allKana, kanaRows } from "@/lib/content/kana";
+import { curriculumCourses } from "@/lib/curriculum";
 import { queryRows } from "@/lib/db/client";
 import { getDb } from "@/lib/db/pool";
 import {
   getCurriculumTopicDetail,
   listCurriculumTopicProgress,
-  listCurriculumTopics,
 } from "@/lib/db/repositories/curriculum-repository";
 import {
   countDueMemoryStates,
   listCompletedStudyDates,
 } from "@/lib/db/repositories/session-repository";
 import { buildDailyPlan } from "@/lib/learning/daily-plan";
+import {
+  buildCourseUnlockState,
+  isTopicComplete,
+} from "@/lib/learning/course-unlock";
 import { basicKanaIds, isKanaPhaseComplete, voicedKanaIds } from "@/lib/learning/kana-srs";
 import {
   buildEvidenceBackedRoute,
@@ -99,9 +103,47 @@ export async function getCurriculumLibraryData() {
   const db = await getDb();
   const connection = await db.getConnection();
   try {
+    const topics = await listCurriculumTopicProgress(connection, localUserId);
+    const unlock = buildCourseUnlockState({ kanaComplete: true, topics });
+    let n5CurrentAssigned = false;
+    const topicViews = topics.map((topic) => {
+      if (topic.courseCode === "n4") {
+        return {
+          ...topic,
+          unlockState: unlock.topicStates[topic.code] ?? "locked",
+          lockReason:
+            unlock.topicStates[topic.code] === "locked"
+              ? unlock.n4Unlocked
+                ? "完成前一主题后解锁"
+                : "完成三个 N5 主题后解锁"
+              : undefined,
+        };
+      }
+      if (isTopicComplete(topic)) {
+        return { ...topic, unlockState: "completed" as const };
+      }
+      if (!n5CurrentAssigned) {
+        n5CurrentAssigned = true;
+        return {
+          ...topic,
+          unlockState:
+            topic.startedItemCount > 0
+              ? ("in_progress" as const)
+              : ("current" as const),
+        };
+      }
+      return {
+        ...topic,
+        unlockState: "locked" as const,
+        lockReason: "完成前一主题后解锁",
+      };
+    });
     return {
       kanaCount: allKana.length,
-      topics: await listCurriculumTopics(connection),
+      courses: curriculumCourses.map((course) => ({
+        ...course,
+        topics: topicViews.filter((topic) => topic.courseCode === course.code),
+      })),
     };
   } finally {
     connection.release();
