@@ -5,7 +5,10 @@ import {
   mapQuestionTemplateRow,
   listQuestionTemplatesForItem,
 } from "@/lib/db/repositories/content-repository";
-import { getNextCurriculumLesson } from "@/lib/db/repositories/curriculum-repository";
+import {
+  getNextCurriculumLesson,
+  listCurriculumTopicProgress,
+} from "@/lib/db/repositories/curriculum-repository";
 import {
   getDailyGoal,
   getSessionById,
@@ -35,6 +38,10 @@ import type {
   StudySessionRecord,
 } from "@/lib/learning/core-types";
 import { coerceDailyGoalMinutes, defaultDailyGoalMinutes } from "@/lib/learning/daily-goal";
+import {
+  buildCourseUnlockState,
+  isTopicComplete,
+} from "@/lib/learning/course-unlock";
 import { createAnswerFeedback } from "@/lib/learning/session-feedback";
 import {
   planDailySession,
@@ -509,7 +516,13 @@ async function loadPlanningInput(
     [userId],
   );
   const questionTemplatesByItemId = new Map<string, QuestionTemplateRecord[]>();
-  const nextLesson = await getNextCurriculumLesson(connection, userId);
+  const topicProgress = await listCurriculumTopicProgress(connection, userId);
+  const allowedTopicIds = selectAllowedNewLessonTopicIds(topicProgress);
+  const nextLesson = await getNextCurriculumLesson(
+    connection,
+    userId,
+    allowedTopicIds,
+  );
 
   for (const row of templateRows) {
     const template = mapQuestionTemplateRow(row);
@@ -530,4 +543,27 @@ async function loadPlanningInput(
     knowledgeItems: knowledgeRows.map(mapKnowledgeItemRow) as KnowledgeItemRecord[],
     questionTemplatesByItemId,
   };
+}
+
+function selectAllowedNewLessonTopicIds(
+  topics: Awaited<ReturnType<typeof listCurriculumTopicProgress>>,
+): string[] {
+  const n5Current = topics
+    .filter((topic) => topic.courseCode === "n5")
+    .sort((left, right) => left.orderIndex - right.orderIndex)
+    .find((topic) => !isTopicComplete(topic));
+  if (n5Current) return [n5Current.id];
+
+  const unlock = buildCourseUnlockState({
+    kanaComplete: true,
+    topics,
+  });
+  const n4Current = topics
+    .filter((topic) => topic.courseCode === "n4")
+    .sort((left, right) => left.orderIndex - right.orderIndex)
+    .find((topic) => {
+      const state = unlock.topicStates[topic.code];
+      return state === "current" || state === "in_progress";
+    });
+  return n4Current ? [n4Current.id] : [];
 }

@@ -23,6 +23,7 @@ describe("route progress", () => {
       kanaComplete: true,
       topics: [
         {
+          courseCode: "n5",
           code: "greetings",
           title: "问候",
           description: "自我介绍",
@@ -32,6 +33,7 @@ describe("route progress", () => {
           completedItemCount: 10,
         },
         {
+          courseCode: "n5",
           code: "numbers-time",
           title: "数字与时间",
           description: "时间表达",
@@ -48,7 +50,55 @@ describe("route progress", () => {
       state: "current",
       progressPercent: 25,
     });
-    expect(route.find((stage) => stage.code === "n4")?.state).toBe("locked");
+    expect(route.find((stage) => stage.code === "n3")?.state).toBe("locked");
+  });
+
+  it("renders real N4 topics after N5 evidence", () => {
+    const route = buildEvidenceBackedRoute({
+      kanaCompletedCount: 71,
+      kanaTotalCount: 71,
+      kanaComplete: true,
+      topics: [
+        ...["greetings", "numbers-time", "family-daily-life"].map((code, index) => ({
+          courseCode: "n5" as const,
+          code,
+          title: code,
+          description: code,
+          orderIndex: index + 1,
+          itemCount: 10,
+          startedItemCount: 10,
+          completedItemCount: 10,
+        })),
+        {
+          courseCode: "n4",
+          code: "n4-verb-forms",
+          title: "动词变化与动作连接",
+          description: "动词变化基础",
+          orderIndex: 1,
+          itemCount: 12,
+          startedItemCount: 0,
+          completedItemCount: 0,
+        },
+        {
+          courseCode: "n4",
+          code: "n4-experiences-plans",
+          title: "经历、想法与计划",
+          description: "谈论经历和计划",
+          orderIndex: 2,
+          itemCount: 11,
+          startedItemCount: 0,
+          completedItemCount: 0,
+        },
+      ],
+    });
+
+    expect(route.find((stage) => stage.code === "n4-verb-forms")).toMatchObject({
+      state: "current",
+      href: "/library/n4-verb-forms",
+    });
+    expect(route.find((stage) => stage.code === "n4-experiences-plans")).toMatchObject({
+      state: "locked",
+      description: "完成前一主题后解锁",
+    });
   });
 });
-

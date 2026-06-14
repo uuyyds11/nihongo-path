@@ -6,6 +6,9 @@ describe("curriculum repository", () => {
     expect(
       mapCurriculumTopicSummaryRow({
         id: "topic-greetings",
+        courseCode: "n5",
+        courseTitle: "JLPT N5",
+        courseOrderIndex: "1",
         code: "greetings",
         title: "问候",
         description: "介绍自己",
@@ -15,6 +18,9 @@ describe("curriculum repository", () => {
       }),
     ).toEqual({
       id: "topic-greetings",
+      courseCode: "n5",
+      courseTitle: "JLPT N5",
+      courseOrderIndex: 1,
       code: "greetings",
       title: "问候",
       description: "介绍自己",

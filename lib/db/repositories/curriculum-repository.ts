@@ -12,6 +12,9 @@ import { mapKnowledgeItemRow } from "@/lib/db/repositories/content-repository";
 
 export interface CurriculumTopicSummary {
   id: string;
+  courseCode: "n5" | "n4";
+  courseTitle: string;
+  courseOrderIndex: number;
   code: string;
   title: string;
   description: string;
@@ -50,6 +53,9 @@ export function mapCurriculumTopicSummaryRow(row: unknown): CurriculumTopicSumma
   const value = row as Record<string, unknown>;
   return {
     id: String(value.id),
+    courseCode: String(value.courseCode) as CurriculumTopicSummary["courseCode"],
+    courseTitle: String(value.courseTitle),
+    courseOrderIndex: Number(value.courseOrderIndex),
     code: String(value.code),
     title: String(value.title),
     description: String(value.description),
@@ -72,21 +78,24 @@ export async function listCurriculumTopicProgress(
   userId: string,
 ): Promise<CurriculumTopicProgress[]> {
   const [rows] = await connection.execute<RowDataPacket[]>(
-    `SELECT t.id, t.code, t.title, t.description, t.orderIndex,
+    `SELECT t.id, c.code AS courseCode, c.title AS courseTitle,
+            CASE c.code WHEN 'n5' THEN 1 WHEN 'n4' THEN 2 END AS courseOrderIndex,
+            t.code, t.title, t.description, t.orderIndex,
             COUNT(DISTINCT lu.id) AS lessonCount,
             COUNT(DISTINCT ki.id) AS itemCount,
             COUNT(DISTINCT CASE WHEN ms.knowledgeItemId IS NOT NULL THEN ki.id END) AS startedItemCount,
             COUNT(DISTINCT CASE WHEN ms.level IN ('proficient', 'mastered') THEN ki.id END) AS completedItemCount
      FROM topics t
+     JOIN courses c ON c.id = t.courseId AND c.active = 1
      LEFT JOIN lesson_units lu ON lu.topicId = t.id AND lu.active = 1
      LEFT JOIN lesson_unit_items li ON li.lessonUnitId = lu.id
      LEFT JOIN knowledge_items ki ON ki.id = li.knowledgeItemId AND ki.active = 1
      LEFT JOIN mastery_states ms ON ms.userId = ? AND ms.knowledgeItemId = ki.id
-     WHERE t.courseId = 'course-n5'
+     WHERE c.code IN ('n5', 'n4')
        AND t.id <> 'topic-kana-foundation'
        AND t.active = 1
-     GROUP BY t.id, t.code, t.title, t.description, t.orderIndex
-     ORDER BY t.orderIndex ASC`,
+     GROUP BY t.id, c.code, c.title, t.code, t.title, t.description, t.orderIndex
+     ORDER BY courseOrderIndex ASC, t.orderIndex ASC`,
     [userId],
   );
   return rows.map(mapCurriculumTopicProgressRow);
@@ -96,17 +105,20 @@ export async function listCurriculumTopics(
   connection: PoolConnection,
 ): Promise<CurriculumTopicSummary[]> {
   const [rows] = await connection.execute<RowDataPacket[]>(
-    `SELECT t.id, t.code, t.title, t.description, t.orderIndex,
+    `SELECT t.id, c.code AS courseCode, c.title AS courseTitle,
+            CASE c.code WHEN 'n5' THEN 1 WHEN 'n4' THEN 2 END AS courseOrderIndex,
+            t.code, t.title, t.description, t.orderIndex,
             COUNT(DISTINCT lu.id) AS lessonCount,
             COUNT(DISTINCT li.knowledgeItemId) AS itemCount
      FROM topics t
+     JOIN courses c ON c.id = t.courseId AND c.active = 1
      LEFT JOIN lesson_units lu ON lu.topicId = t.id AND lu.active = 1
      LEFT JOIN lesson_unit_items li ON li.lessonUnitId = lu.id
-     WHERE t.courseId = 'course-n5'
+     WHERE c.code IN ('n5', 'n4')
        AND t.id <> 'topic-kana-foundation'
        AND t.active = 1
-     GROUP BY t.id, t.code, t.title, t.description, t.orderIndex
-     ORDER BY t.orderIndex ASC`,
+     GROUP BY t.id, c.code, c.title, t.code, t.title, t.description, t.orderIndex
+     ORDER BY courseOrderIndex ASC, t.orderIndex ASC`,
   );
   return rows.map(mapCurriculumTopicSummaryRow);
 }
@@ -116,14 +128,17 @@ export async function getCurriculumTopicDetail(
   topicCode: string,
 ): Promise<CurriculumTopicDetail | undefined> {
   const [topicRows] = await connection.execute<RowDataPacket[]>(
-    `SELECT t.id, t.code, t.title, t.description, t.orderIndex, t.masteryWeightsJson,
+    `SELECT t.id, c.code AS courseCode, c.title AS courseTitle,
+            CASE c.code WHEN 'n5' THEN 1 WHEN 'n4' THEN 2 END AS courseOrderIndex,
+            t.code, t.title, t.description, t.orderIndex, t.masteryWeightsJson,
             COUNT(DISTINCT lu.id) AS lessonCount,
             COUNT(DISTINCT li.knowledgeItemId) AS itemCount
      FROM topics t
+     JOIN courses c ON c.id = t.courseId AND c.active = 1
      LEFT JOIN lesson_units lu ON lu.topicId = t.id AND lu.active = 1
      LEFT JOIN lesson_unit_items li ON li.lessonUnitId = lu.id
      WHERE t.code = ? AND t.active = 1
-     GROUP BY t.id, t.code, t.title, t.description, t.orderIndex, t.masteryWeightsJson
+     GROUP BY t.id, c.code, c.title, t.code, t.title, t.description, t.orderIndex, t.masteryWeightsJson
      LIMIT 1`,
     [topicCode],
   );
@@ -212,9 +227,12 @@ export async function getCurriculumTopicDetail(
 export async function getNextCurriculumLesson(
   connection: PoolConnection,
   userId: string,
+  allowedTopicIds: string[],
 ): Promise<
   { lessonId: string; topicId: string; knowledgeItemIds: string[] } | undefined
 > {
+  if (allowedTopicIds.length === 0) return undefined;
+  const placeholders = allowedTopicIds.map(() => "?").join(", ");
   const [rows] = await connection.execute<RowDataPacket[]>(
     `SELECT lu.id AS lessonId, lu.topicId, li.knowledgeItemId
      FROM lesson_units lu
@@ -224,8 +242,7 @@ export async function getNextCurriculumLesson(
      LEFT JOIN mastery_states ms
        ON ms.userId = ? AND ms.knowledgeItemId = ki.id
      WHERE lu.active = 1
-       AND t.courseId = 'course-n5'
-       AND t.id <> 'topic-kana-foundation'
+       AND t.id IN (${placeholders})
        AND EXISTS (
          SELECT 1
          FROM lesson_unit_items pending_li
@@ -236,8 +253,8 @@ export async function getNextCurriculumLesson(
          WHERE pending_li.lessonUnitId = lu.id
            AND pending_ms.knowledgeItemId IS NULL
        )
-     ORDER BY t.orderIndex ASC, lu.orderIndex ASC, li.orderIndex ASC`,
-    [userId, userId],
+     ORDER BY lu.orderIndex ASC, li.orderIndex ASC`,
+    [userId, ...allowedTopicIds, userId],
   );
   const first = rows[0];
   if (!first) return undefined;

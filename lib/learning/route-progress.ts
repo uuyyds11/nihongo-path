@@ -1,6 +1,9 @@
+import { buildCourseUnlockState, isTopicComplete } from "@/lib/learning/course-unlock";
+
 export type RouteStageState = "completed" | "current" | "in_progress" | "locked";
 
 export interface TopicProgressEvidence {
+  courseCode: "n5" | "n4";
   code: string;
   title: string;
   description: string;
@@ -52,11 +55,11 @@ export function buildEvidenceBackedRoute(input: {
       ? "current"
       : "current";
   let currentAssigned = !input.kanaComplete;
-
-  const topicStages = [...input.topics]
+  const n5Topics = input.topics
+    .filter((topic) => topic.courseCode === "n5")
     .sort((a, b) => a.orderIndex - b.orderIndex)
     .map((topic): DashboardRouteStage => {
-      const complete = topic.itemCount > 0 && topic.completedItemCount === topic.itemCount;
+      const complete = isTopicComplete(topic);
       const hasEvidence = topic.startedItemCount > 0;
       let state: RouteStageState;
 
@@ -86,13 +89,42 @@ export function buildEvidenceBackedRoute(input: {
         href: state === "locked" ? undefined : `/library/${topic.code}`,
       };
     });
+  const unlock = buildCourseUnlockState({
+    kanaComplete: input.kanaComplete,
+    topics: input.topics,
+  });
+  const n4Topics = input.topics
+    .filter((topic) => topic.courseCode === "n4")
+    .sort((a, b) => a.orderIndex - b.orderIndex)
+    .map((topic): DashboardRouteStage => {
+      const state = unlock.topicStates[topic.code] ?? "locked";
+      return {
+        code: topic.code,
+        title: topic.title,
+        description:
+          state === "locked"
+            ? unlock.n4Unlocked
+              ? "完成前一主题后解锁"
+              : "完成三个 N5 主题后解锁"
+            : topic.description,
+        orderIndex: n5Topics.length + topic.orderIndex + 1,
+        state,
+        completedCount: topic.completedItemCount,
+        totalCount: topic.itemCount,
+        progressPercent:
+          topic.itemCount === 0
+            ? 0
+            : Math.round((topic.completedItemCount / topic.itemCount) * 100),
+        href: state === "locked" ? undefined : `/library/${topic.code}`,
+      };
+    });
 
-  const futureStages: DashboardRouteStage[] = ["N4", "N3", "N2", "N1"].map(
+  const futureStages: DashboardRouteStage[] = ["N3", "N2", "N1"].map(
     (title, index) => ({
       code: title.toLowerCase(),
       title,
-      description: index === 0 ? "核心语法与日常阅读" : "后续 JLPT 学习阶段",
-      orderIndex: input.topics.length + index + 2,
+      description: "后续 JLPT 学习阶段",
+      orderIndex: n5Topics.length + n4Topics.length + index + 2,
       state: "locked",
     }),
   );
@@ -112,7 +144,8 @@ export function buildEvidenceBackedRoute(input: {
           : Math.round((input.kanaCompletedCount / input.kanaTotalCount) * 100),
       href: "/kana",
     },
-    ...topicStages,
+    ...n5Topics,
+    ...n4Topics,
     ...futureStages,
   ];
 }
@@ -120,4 +153,3 @@ export function buildEvidenceBackedRoute(input: {
 function toDateKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
-
