@@ -1,7 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { n5Curriculum } from "@/lib/curriculum";
+import { n4Curriculum, n5Curriculum } from "@/lib/curriculum";
 import {
   getPronunciationCoach,
   pronunciationCoaches,
@@ -13,7 +13,8 @@ describe("N5 pronunciation coaches", () => {
   );
 
   it("defines exactly one coach for every speaking item", () => {
-    expect(pronunciationCoaches).toHaveLength(speakingItems.length);
+    const n5Coaches = pronunciationCoaches.filter((coach) => coach.level === "n5");
+    expect(n5Coaches).toHaveLength(speakingItems.length);
     expect(new Set(pronunciationCoaches.map((coach) => coach.knowledgeItemId)).size).toBe(
       pronunciationCoaches.length,
     );
@@ -39,6 +40,16 @@ describe("N5 pronunciation coaches", () => {
         expect(phrase.romaji).not.toBe("");
         expect(phrase.meaning).not.toBe("");
         expect(["none", "short", "full"]).toContain(phrase.pauseAfter);
+        expect(phrase.morae.length).toBeGreaterThan(1);
+        expect(phrase.practiceGroups.length).toBeGreaterThan(0);
+        expect(phrase.practiceGroups.flatMap((group) => group.moraIndexes)).toEqual(
+          phrase.morae.map((_, index) => index),
+        );
+        for (const mora of phrase.morae) {
+          expect(mora.kana).not.toBe("");
+          expect(mora.romaji).not.toBe("");
+          expect(mora.audioKey).not.toBe("");
+        }
       }
     }
   });
@@ -55,7 +66,7 @@ describe("N5 pronunciation coaches", () => {
           process.cwd(),
           "public",
           "audio",
-          "n5",
+          coach.level,
           "pronunciation",
           `${audioKey}.mp3`,
         );
@@ -65,8 +76,26 @@ describe("N5 pronunciation coaches", () => {
     }
   });
 
+  it("has local audio for every mora", () => {
+    for (const coach of pronunciationCoaches) {
+      for (const phrase of coach.phrases) {
+        for (const mora of phrase.morae) {
+          const path = join(
+            process.cwd(),
+            "public",
+            "audio",
+            "kana",
+            `${mora.audioKey}.mp3`,
+          );
+          expect(existsSync(path), path).toBe(true);
+          expect(statSync(path).size, path).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
   it("uses steady as the canonical successful speaking assessment", () => {
-    for (const topic of n5Curriculum) {
+    for (const topic of [...n5Curriculum, ...n4Curriculum]) {
       const speakingTemplates = topic.questionTemplates.filter(
         (template) => template.questionType === "speaking_self_rating",
       );
@@ -76,6 +105,22 @@ describe("N5 pronunciation coaches", () => {
           template.primaryKnowledgeItemId,
         );
       }
+    }
+  });
+
+  it("provides phrase and mora coaching for every N4 speaking item", () => {
+    const n4SpeakingIds = n4Curriculum.flatMap((topic) =>
+      topic.knowledgeItems
+        .filter((item) => item.kind === "speaking")
+        .map((item) => item.id),
+    );
+
+    for (const knowledgeItemId of n4SpeakingIds) {
+      const coach = getPronunciationCoach(knowledgeItemId);
+      expect(coach).toBeDefined();
+      expect(coach?.level).toBe("n4");
+      expect(coach?.phrases.length).toBeGreaterThan(1);
+      expect(coach?.phrases.every((phrase) => phrase.morae.length > 0)).toBe(true);
     }
   });
 });

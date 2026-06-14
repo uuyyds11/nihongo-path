@@ -5,7 +5,13 @@ import { Mic, RotateCcw, Square } from "lucide-react";
 import { N5AudioPlayer } from "@/components/pronunciation/n5-audio-player";
 import { usePronunciationRecorder } from "@/components/kana/use-pronunciation-recorder";
 
-export function RecordingComparison({ normalAudioKey }: { normalAudioKey: string }) {
+export function RecordingComparison({
+  level,
+  normalAudioKey,
+}: {
+  level: "n5" | "n4";
+  normalAudioKey: string;
+}) {
   const recorder = usePronunciationRecorder();
 
   return (
@@ -23,6 +29,7 @@ export function RecordingComparison({ normalAudioKey }: { normalAudioKey: string
       <div className="grid gap-4 md:grid-cols-2">
         <div className="border border-stone-200 bg-white p-4">
           <N5AudioPlayer
+            level={level}
             audioKey={normalAudioKey}
             label="标准完整句"
             speed="normal"

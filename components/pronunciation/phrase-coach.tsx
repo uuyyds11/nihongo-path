@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { MoraCoach } from "@/components/pronunciation/mora-coach";
 import { N5AudioPlayer } from "@/components/pronunciation/n5-audio-player";
 import type {
   PronunciationPhrase,
@@ -13,7 +14,13 @@ const pauseLabels = {
   full: "完整停顿",
 };
 
-export function PhraseCoach({ phrases }: { phrases: PronunciationPhrase[] }) {
+export function PhraseCoach({
+  level,
+  phrases,
+}: {
+  level: "n5" | "n4";
+  phrases: PronunciationPhrase[];
+}) {
   const [selectedId, setSelectedId] = useState(phrases[0]?.id ?? "");
   const selected = phrases.find((phrase) => phrase.id === selectedId) ?? phrases[0];
 
@@ -47,29 +54,37 @@ export function PhraseCoach({ phrases }: { phrases: PronunciationPhrase[] }) {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-5 bg-white p-4 shadow-sm md:grid-cols-[minmax(0,1fr)_280px]">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <strong className="text-2xl font-semibold text-stone-950">{selected.japanese}</strong>
-            <span className="rounded-md bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-600">
-              {pauseLabels[selected.pauseAfter]}
-            </span>
+      <div className="mt-4 bg-white p-4 shadow-sm">
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_280px]">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <strong className="text-2xl font-semibold text-stone-950">{selected.japanese}</strong>
+              <span className="rounded-md bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-600">
+                {pauseLabels[selected.pauseAfter]}
+              </span>
+            </div>
+            <p className="mt-2 text-pretty text-base text-stone-700">{selected.reading}</p>
+            <p className="mt-1 text-pretty text-sm text-stone-500">{selected.romaji}</p>
+            <p className="mt-3 text-pretty text-sm leading-6 text-stone-700">{selected.meaning}</p>
+            {selected.pronunciationNote ? (
+              <p className="mt-3 text-pretty text-sm leading-6 text-amber-950">
+                <strong>读音提醒：</strong>
+                {selected.pronunciationNote}
+              </p>
+            ) : null}
           </div>
-          <p className="mt-2 text-pretty text-base text-stone-700">{selected.reading}</p>
-          <p className="mt-1 text-pretty text-sm text-stone-500">{selected.romaji}</p>
-          <p className="mt-3 text-pretty text-sm leading-6 text-stone-700">{selected.meaning}</p>
-          {selected.pronunciationNote ? (
-            <p className="mt-3 text-pretty text-sm leading-6 text-amber-950">
-              <strong>读音提醒：</strong>
-              {selected.pronunciationNote}
-            </p>
-          ) : null}
+          <N5AudioPlayer
+            level={level}
+            audioKey={selected.audioKey}
+            label="整段示范"
+            speed="phrase"
+            compact
+          />
         </div>
-        <N5AudioPlayer
-          audioKey={selected.audioKey}
-          label="播放这一段"
-          speed="phrase"
-          compact
+        <MoraCoach
+          key={selected.id}
+          morae={selected.morae}
+          practiceGroups={selected.practiceGroups}
         />
       </div>
     </section>

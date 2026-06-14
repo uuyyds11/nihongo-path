@@ -3,11 +3,13 @@ import { Gauge, Volume2 } from "lucide-react";
 import { getPronunciationAudioPath } from "@/lib/curriculum/pronunciation-coach";
 
 export function N5AudioPlayer({
+  level = "n5",
   audioKey,
   label,
   speed,
   compact = false,
 }: {
+  level?: "n5" | "n4";
   audioKey: string;
   label: string;
   speed: "normal" | "slow" | "phrase";
@@ -26,7 +28,7 @@ export function N5AudioPlayer({
         controls
         controlsList="nodownload noplaybackrate"
         preload="metadata"
-        src={getPronunciationAudioPath(audioKey)}
+        src={getPronunciationAudioPath(level, audioKey)}
       >
         当前浏览器无法播放音频。
       </audio>

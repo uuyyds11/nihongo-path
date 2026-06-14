@@ -26,7 +26,7 @@ export function PronunciationCoach({
   }
 
   return (
-    <section className="grid gap-6" aria-label="N5 发音教练">
+    <section className="grid gap-6" aria-label="日语发音教练">
       <div>
         <p className="text-sm font-semibold text-red-800">发音教练</p>
         <h2 className="mt-2 text-balance text-2xl font-semibold text-stone-950">
@@ -42,13 +42,19 @@ export function PronunciationCoach({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="border border-stone-200 bg-white p-4">
           <N5AudioPlayer
+            level={coach.level}
             audioKey={coach.normalAudioKey}
             label="正常速度"
             speed="normal"
           />
         </div>
         <div className="border border-stone-200 bg-white p-4">
-          <N5AudioPlayer audioKey={coach.slowAudioKey} label="慢速练习" speed="slow" />
+          <N5AudioPlayer
+            level={coach.level}
+            audioKey={coach.slowAudioKey}
+            label="慢速练习"
+            speed="slow"
+          />
         </div>
       </div>
 
@@ -69,8 +75,8 @@ export function PronunciationCoach({
         </ul>
       </div>
 
-      <PhraseCoach phrases={coach.phrases} />
-      <RecordingComparison normalAudioKey={coach.normalAudioKey} />
+      <PhraseCoach level={coach.level} phrases={coach.phrases} />
+      <RecordingComparison level={coach.level} normalAudioKey={coach.normalAudioKey} />
 
       <div className="flex flex-wrap items-center gap-3 border-t border-stone-200 pt-5">
         <button
