@@ -15,7 +15,8 @@
     "db:verify:n4-curriculum": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-n4-curriculum.ts",
     "db:verify:n3-n1-curriculum": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-n3-n1-curriculum.ts",
     "db:verify:placement": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-placement.ts",
-    "db:verify:reading-lab": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-reading-lab.ts"
+    "db:verify:reading-lab": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-reading-lab.ts",
+    "audio:generate:listening": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/generate-listening-audio.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.1.8",
