@@ -1,0 +1,60 @@
+import type { CurriculumCourseCode } from "@/lib/curriculum/types";
+
+export type ListeningLevel = CurriculumCourseCode;
+export type ListeningEventType =
+  | "play"
+  | "slow_play"
+  | "reveal_transcript"
+  | "complete_session";
+export type ShadowingStatus = "unseen" | "steady" | "needs_practice";
+export type DictationRating = "steady" | "partial" | "retry";
+
+export interface ListeningProgressRecord {
+  userId: string;
+  knowledgeItemId: string;
+  playCount: number;
+  slowPlayCount: number;
+  transcriptRevealCount: number;
+  dictationAttemptCount: number;
+  dictationBestScore: number;
+  shadowingAttemptCount: number;
+  shadowingStatus: ShadowingStatus;
+  completedSessionCount: number;
+  lastPracticedAt: string | null;
+  updatedAt: string;
+}
+
+export interface ListeningTrack {
+  knowledgeItemId: string;
+  topicId: string;
+  topicCode: string;
+  topicTitle: string;
+  level: ListeningLevel;
+  title: string;
+  transcript: string;
+  summary: string;
+  focus: string;
+  sentences: string[];
+  difficulty: number;
+  audioPath: string;
+}
+
+export interface ListeningTrackSummary extends ListeningTrack {
+  progress: ListeningProgressRecord;
+}
+
+export interface DictationResult {
+  expected: string;
+  submitted: string;
+  normalizedExpected: string;
+  normalizedSubmitted: string;
+  distance: number;
+  score: number;
+  rating: DictationRating;
+  message: string;
+}
+
+export interface ListeningWorkspaceData extends ListeningTrackSummary {
+  nextTrackId: string | null;
+}
+
