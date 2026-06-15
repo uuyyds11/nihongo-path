@@ -128,6 +128,42 @@ describe("curriculum validation", () => {
     );
   });
 
+  it("requires advanced grammar discourse metadata", () => {
+    const topic = validTopic();
+    topic.topic.courseId = "course-n3";
+    topic.knowledgeItems[0] = {
+      ...topic.knowledgeItems[0],
+      kind: "grammar",
+      primarySkill: "grammar",
+      content: {
+        pattern: "普通形＋わけだ",
+        connection: "普通形后接",
+        commonMistake: "不要和理由说明混淆",
+      },
+    };
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({
+        code: "missing_grammar_metadata",
+        id: "word-test",
+      }),
+    );
+  });
+
+  it("requires advanced reading and listening metadata", () => {
+    const topic = validTopic();
+    topic.topic.courseId = "course-n2";
+    topic.knowledgeItems[0] = {
+      ...topic.knowledgeItems[0],
+      content: { contentType: "reading", passage: "本文" },
+    };
+    expect(validateCurriculum([topic])).toContainEqual(
+      expect.objectContaining({
+        code: "missing_reading_metadata",
+        id: "word-test",
+      }),
+    );
+  });
+
   it("rejects duplicate identifiers", () => {
     const topic = validTopic();
     expect(validateCurriculum([topic, topic])).toContainEqual(

@@ -1,4 +1,5 @@
-export type CurriculumCourseCode = "n5" | "n4";
+import type { CurriculumCourseCode } from "@/lib/curriculum/types";
+
 export type UnlockTopicState = "completed" | "current" | "in_progress" | "locked";
 
 export interface CourseTopicEvidence {
@@ -10,6 +11,14 @@ export interface CourseTopicEvidence {
   completedItemCount: number;
 }
 
+export const jlptCourseOrder: readonly CurriculumCourseCode[] = [
+  "n5",
+  "n4",
+  "n3",
+  "n2",
+  "n1",
+];
+
 export function isTopicComplete(topic: CourseTopicEvidence): boolean {
   return topic.itemCount > 0 && topic.completedItemCount === topic.itemCount;
 }
@@ -18,31 +27,42 @@ export function buildCourseUnlockState(input: {
   kanaComplete: boolean;
   topics: CourseTopicEvidence[];
 }) {
-  const n5 = input.topics.filter((topic) => topic.courseCode === "n5");
-  const n4 = input.topics
-    .filter((topic) => topic.courseCode === "n4")
-    .sort((left, right) => left.orderIndex - right.orderIndex);
-  const n4Unlocked =
-    input.kanaComplete &&
-    n5.length > 0 &&
-    n5.every(isTopicComplete);
+  const courseUnlocked = {} as Record<CurriculumCourseCode, boolean>;
+  const courseComplete = {} as Record<CurriculumCourseCode, boolean>;
   const topicStates: Record<string, UnlockTopicState> = {};
-  let previousComplete = n4Unlocked;
+  let previousCourseComplete = input.kanaComplete;
 
-  for (const topic of n4) {
-    const complete = isTopicComplete(topic);
-    if (!n4Unlocked) {
-      topicStates[topic.code] = "locked";
-    } else if (complete) {
-      topicStates[topic.code] = "completed";
-    } else if (!previousComplete) {
-      topicStates[topic.code] = "locked";
-    } else {
-      topicStates[topic.code] =
-        topic.startedItemCount > 0 ? "in_progress" : "current";
+  for (const courseCode of jlptCourseOrder) {
+    const courseTopics = input.topics
+      .filter((topic) => topic.courseCode === courseCode)
+      .sort((left, right) => left.orderIndex - right.orderIndex);
+    const unlocked = previousCourseComplete;
+    courseUnlocked[courseCode] = unlocked;
+    let previousTopicComplete = unlocked;
+
+    for (const topic of courseTopics) {
+      const complete = isTopicComplete(topic);
+      if (!unlocked || !previousTopicComplete) {
+        topicStates[topic.code] = "locked";
+      } else if (complete) {
+        topicStates[topic.code] = "completed";
+      } else {
+        topicStates[topic.code] =
+          topic.startedItemCount > 0 ? "in_progress" : "current";
+      }
+      previousTopicComplete = previousTopicComplete && complete;
     }
-    previousComplete = n4Unlocked && previousComplete && complete;
+
+    const complete =
+      unlocked && courseTopics.length > 0 && courseTopics.every(isTopicComplete);
+    courseComplete[courseCode] = complete;
+    previousCourseComplete = complete;
   }
 
-  return { n4Unlocked, topicStates };
+  return {
+    courseUnlocked,
+    courseComplete,
+    topicStates,
+    n4Unlocked: courseUnlocked.n4,
+  };
 }

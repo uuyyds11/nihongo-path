@@ -40,7 +40,7 @@ import type {
 import { coerceDailyGoalMinutes, defaultDailyGoalMinutes } from "@/lib/learning/daily-goal";
 import {
   buildCourseUnlockState,
-  isTopicComplete,
+  jlptCourseOrder,
 } from "@/lib/learning/course-unlock";
 import { createAnswerFeedback } from "@/lib/learning/session-feedback";
 import {
@@ -548,22 +548,19 @@ async function loadPlanningInput(
 function selectAllowedNewLessonTopicIds(
   topics: Awaited<ReturnType<typeof listCurriculumTopicProgress>>,
 ): string[] {
-  const n5Current = topics
-    .filter((topic) => topic.courseCode === "n5")
-    .sort((left, right) => left.orderIndex - right.orderIndex)
-    .find((topic) => !isTopicComplete(topic));
-  if (n5Current) return [n5Current.id];
-
   const unlock = buildCourseUnlockState({
     kanaComplete: true,
     topics,
   });
-  const n4Current = topics
-    .filter((topic) => topic.courseCode === "n4")
-    .sort((left, right) => left.orderIndex - right.orderIndex)
-    .find((topic) => {
-      const state = unlock.topicStates[topic.code];
-      return state === "current" || state === "in_progress";
-    });
-  return n4Current ? [n4Current.id] : [];
+  for (const courseCode of jlptCourseOrder) {
+    const currentTopic = topics
+      .filter((topic) => topic.courseCode === courseCode)
+      .sort((left, right) => left.orderIndex - right.orderIndex)
+      .find((topic) => {
+        const state = unlock.topicStates[topic.code];
+        return state === "current" || state === "in_progress";
+      });
+    if (currentTopic) return [currentTopic.id];
+  }
+  return [];
 }

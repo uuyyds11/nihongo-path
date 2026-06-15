@@ -10,7 +10,9 @@ export type CurriculumValidationCode =
   | "empty_lesson"
   | "invalid_order"
   | "missing_grammar_metadata"
-  | "missing_audio_metadata";
+  | "missing_audio_metadata"
+  | "missing_reading_metadata"
+  | "missing_listening_metadata";
 
 export interface CurriculumValidationIssue {
   code: CurriculumValidationCode;
@@ -64,6 +66,9 @@ function validateTopic(
     definition.explanations.map((explanation) => [explanation.knowledgeItemId, explanation]),
   );
   const templatesByItem = new Map<string, typeof definition.questionTemplates>();
+  const advancedCourse = ["course-n3", "course-n2", "course-n1"].includes(
+    definition.topic.courseId,
+  );
 
   validateContiguousOrder(
     definition.lessons.map((lesson) => lesson.orderIndex),
@@ -112,17 +117,20 @@ function validateTopic(
       );
     }
     if (
-      definition.topic.courseId === "course-n4" &&
+      (definition.topic.courseId === "course-n4" || advancedCourse) &&
       item.kind === "grammar" &&
       (!item.content.pattern ||
         !item.content.connection ||
-        !item.content.commonMistake)
+        !item.content.commonMistake ||
+        (advancedCourse && !item.content.discourseRole))
     ) {
       addIssue(
         issues,
         "missing_grammar_metadata",
         item.id,
-        "N4 grammar requires pattern, connection, and commonMistake.",
+        advancedCourse
+          ? "N3-N1 grammar requires pattern, connection, commonMistake, and discourseRole."
+          : "N4 grammar requires pattern, connection, and commonMistake.",
       );
     }
     if (
@@ -135,6 +143,30 @@ function validateTopic(
         "missing_audio_metadata",
         item.id,
         "N4 audio content requires reading and example text.",
+      );
+    }
+    if (
+      advancedCourse &&
+      item.content.contentType === "reading" &&
+      (!item.content.passage || !item.content.summary || !item.content.focus)
+    ) {
+      addIssue(
+        issues,
+        "missing_reading_metadata",
+        item.id,
+        "N3-N1 reading requires passage, summary, and focus.",
+      );
+    }
+    if (
+      advancedCourse &&
+      item.kind === "listening" &&
+      (!item.content.transcript || !item.content.summary || !item.content.focus)
+    ) {
+      addIssue(
+        issues,
+        "missing_listening_metadata",
+        item.id,
+        "N3-N1 listening requires transcript, summary, and focus.",
       );
     }
   }

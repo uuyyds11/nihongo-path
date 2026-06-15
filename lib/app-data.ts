@@ -11,10 +11,7 @@ import {
   listCompletedStudyDates,
 } from "@/lib/db/repositories/session-repository";
 import { buildDailyPlan } from "@/lib/learning/daily-plan";
-import {
-  buildCourseUnlockState,
-  isTopicComplete,
-} from "@/lib/learning/course-unlock";
+import { buildCourseUnlockState } from "@/lib/learning/course-unlock";
 import { basicKanaIds, isKanaPhaseComplete, voicedKanaIds } from "@/lib/learning/kana-srs";
 import {
   buildEvidenceBackedRoute,
@@ -105,37 +102,17 @@ export async function getCurriculumLibraryData() {
   try {
     const topics = await listCurriculumTopicProgress(connection, localUserId);
     const unlock = buildCourseUnlockState({ kanaComplete: true, topics });
-    let n5CurrentAssigned = false;
     const topicViews = topics.map((topic) => {
-      if (topic.courseCode === "n4") {
-        return {
-          ...topic,
-          unlockState: unlock.topicStates[topic.code] ?? "locked",
-          lockReason:
-            unlock.topicStates[topic.code] === "locked"
-              ? unlock.n4Unlocked
-                ? "完成前一主题后解锁"
-                : "完成三个 N5 主题后解锁"
-              : undefined,
-        };
-      }
-      if (isTopicComplete(topic)) {
-        return { ...topic, unlockState: "completed" as const };
-      }
-      if (!n5CurrentAssigned) {
-        n5CurrentAssigned = true;
-        return {
-          ...topic,
-          unlockState:
-            topic.startedItemCount > 0
-              ? ("in_progress" as const)
-              : ("current" as const),
-        };
-      }
+      const unlockState = unlock.topicStates[topic.code] ?? "locked";
       return {
         ...topic,
-        unlockState: "locked" as const,
-        lockReason: "完成前一主题后解锁",
+        unlockState,
+        lockReason:
+          unlockState === "locked"
+            ? topic.orderIndex === 1
+              ? "完成前一级课程后解锁"
+              : "完成前一主题后解锁"
+            : undefined,
       };
     });
     return {

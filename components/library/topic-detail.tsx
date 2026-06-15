@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import { AdvancedContentPanel } from "@/components/library/advanced-content-panel";
 import { PronunciationCoach } from "@/components/pronunciation/pronunciation-coach";
 import { getPronunciationCoach } from "@/lib/curriculum/pronunciation-coach";
 import type { CurriculumTopicDetail } from "@/lib/db/repositories/curriculum-repository";
@@ -105,6 +106,7 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
                           <p className="mt-1 text-pretty text-sm text-stone-600">{example.meaning}</p>
                         </div>
                       ))}
+                      <AdvancedContentPanel item={knowledgeItem} />
                       {confusionLinks.map((link) => (
                         <p key={link.id} className="mt-3 text-pretty text-sm leading-6 text-amber-950">
                           <strong>注意：</strong>{link.contrast}
@@ -115,9 +117,15 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
                           {pronunciationCoach ? (
                             <PronunciationCoach coach={pronunciationCoach} />
                           ) : (
-                            <p className="text-pretty text-sm text-stone-600">
-                              这节口语的发音教练内容暂时不可用。
-                            </p>
+                            <div className="border-l-2 border-red-700 bg-stone-50 px-4 py-3">
+                              <p className="text-sm font-semibold text-stone-950">意群跟读</p>
+                              <p lang="ja" className="mt-2 break-words leading-7 text-stone-800">
+                                {String(knowledgeItem.content.example ?? knowledgeItem.title)}
+                              </p>
+                              <p className="mt-2 text-sm leading-6 text-stone-600">
+                                先按标点分段慢读，再连成完整句；最后不看文字复述核心意思。
+                              </p>
+                            </div>
                           )}
                         </div>
                       ) : null}

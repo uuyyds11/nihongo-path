@@ -5,6 +5,9 @@ import { n5Grammar, n5Vocabulary } from "@/lib/content/n5";
 import {
   allCurriculum,
   curriculumCourses,
+  n1Curriculum,
+  n2Curriculum,
+  n3Curriculum,
   n4Curriculum,
   n5Curriculum,
 } from "@/lib/curriculum";
@@ -70,6 +73,9 @@ export async function seedLearningCore(db: Pool) {
         (id, topicId, kind, slug, title, contentJson, difficulty, primarySkill, active)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
+         topicId = VALUES(topicId),
+         kind = VALUES(kind),
+         slug = VALUES(slug),
          title = VALUES(title),
          contentJson = VALUES(contentJson),
          difficulty = VALUES(difficulty),
@@ -124,6 +130,18 @@ export async function seedN4Curriculum(db: Pool) {
   assertValidCurriculum([...allCurriculum]);
   await upsertCourse(db, curriculumCourses[1]);
   await seedCurriculumTopics(db, n4Curriculum);
+}
+
+export async function seedAdvancedCurriculum(db: Pool) {
+  assertValidCurriculum([...allCurriculum]);
+  for (const course of curriculumCourses.slice(2)) {
+    await upsertCourse(db, course);
+  }
+  await seedCurriculumTopics(db, [
+    ...n3Curriculum,
+    ...n2Curriculum,
+    ...n1Curriculum,
+  ]);
 }
 
 async function upsertCourse(db: Pool, course: CurriculumCourseDefinition) {
@@ -187,6 +205,9 @@ async function seedCurriculumTopics(
           (id, topicId, kind, slug, title, contentJson, difficulty, primarySkill, active)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
+           topicId = VALUES(topicId),
+           kind = VALUES(kind),
+           slug = VALUES(slug),
            title = VALUES(title),
            contentJson = VALUES(contentJson),
            difficulty = VALUES(difficulty),
@@ -382,4 +403,5 @@ export async function seedDatabase(db: Pool) {
   await seedLearningCore(db);
   await seedN5Curriculum(db);
   await seedN4Curriculum(db);
+  await seedAdvancedCurriculum(db);
 }

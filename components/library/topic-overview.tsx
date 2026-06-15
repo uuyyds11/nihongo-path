@@ -44,7 +44,7 @@ export function TopicOverview({
             学习路线
           </h2>
           <p className="mt-1 text-pretty text-sm text-stone-600">
-            从文字基础进入 N5，再逐步解锁 N4 日常表达。
+            从文字基础进入 N5，并沿真实课程逐级学习到 N1。
           </p>
         </div>
         <span className="text-sm tabular-nums text-stone-600">

@@ -35,7 +35,7 @@ export function curriculumItem(input: ContentInput): CurriculumItemBundle {
     id: input.id,
     topicId: input.topicId,
     kind: input.kind,
-    slug: input.id.replace(/^(word|kanji|grammar|listening|speaking)-/, ""),
+    slug: input.id,
     title: input.title,
     content: {
       reading: input.reading,

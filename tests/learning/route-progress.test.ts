@@ -47,10 +47,10 @@ describe("route progress", () => {
 
     expect(route.find((stage) => stage.code === "greetings")?.state).toBe("completed");
     expect(route.find((stage) => stage.code === "numbers-time")).toMatchObject({
-      state: "current",
+      state: "in_progress",
       progressPercent: 25,
     });
-    expect(route.find((stage) => stage.code === "n3")?.state).toBe("locked");
+    expect(route.find((stage) => stage.code === "n3")).toBeUndefined();
   });
 
   it("renders real N4 topics after N5 evidence", () => {

@@ -5,15 +5,15 @@ import type {
 } from "@/lib/learning/core-types";
 
 export type LessonItemRole = "teach" | "example" | "practice";
-export type CurriculumCourseId = "course-n5" | "course-n4";
-export type CurriculumCourseCode = "n5" | "n4";
+export type CurriculumCourseCode = "n5" | "n4" | "n3" | "n2" | "n1";
+export type CurriculumCourseId = `course-${CurriculumCourseCode}`;
 
 export interface CurriculumCourseDefinition {
   id: CurriculumCourseId;
   code: CurriculumCourseCode;
   title: string;
   description: string;
-  targetLevel: "N5" | "N4";
+  targetLevel: "N5" | "N4" | "N3" | "N2" | "N1";
   orderIndex: number;
 }
 

@@ -1,7 +1,17 @@
 import type { Pool } from "mysql2/promise";
 import { describe, expect, it } from "vitest";
-import { n4Curriculum, n5Curriculum } from "@/lib/curriculum";
-import { seedN4Curriculum, seedN5Curriculum } from "@/lib/db/seed";
+import {
+  n1Curriculum,
+  n2Curriculum,
+  n3Curriculum,
+  n4Curriculum,
+  n5Curriculum,
+} from "@/lib/curriculum";
+import {
+  seedAdvancedCurriculum,
+  seedN4Curriculum,
+  seedN5Curriculum,
+} from "@/lib/db/seed";
 
 describe("seedN5Curriculum", () => {
   it("writes every curriculum table with parameterized JSON payloads", async () => {
@@ -55,6 +65,25 @@ describe("seedN5Curriculum", () => {
     );
     expect(calls.filter((call) => call.sql.includes("DELETE FROM lesson_unit_items"))).toHaveLength(
       n4Curriculum.reduce((count, topic) => count + topic.lessons.length, 0),
+    );
+  });
+
+  it("writes all N3-N1 courses and topics", async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const db = {
+      execute: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        return [[], []];
+      },
+    } as unknown as Pool;
+
+    await seedAdvancedCurriculum(db);
+
+    for (const courseId of ["course-n3", "course-n2", "course-n1"]) {
+      expect(calls.some((call) => call.params.includes(courseId))).toBe(true);
+    }
+    expect(calls.filter((call) => call.sql.includes("INSERT INTO topics"))).toHaveLength(
+      n3Curriculum.length + n2Curriculum.length + n1Curriculum.length,
     );
   });
 });
