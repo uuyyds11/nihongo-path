@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const maxRecordingMs = 8000;
-
-export function usePronunciationRecorder() {
+export function usePronunciationRecorder({
+  maxRecordingMs = 8000,
+}: {
+  maxRecordingMs?: number;
+} = {}) {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -64,7 +66,7 @@ export function usePronunciationRecorder() {
       setError("无法使用麦克风。你仍然可以播放标准音并手动跟读。");
       setIsRecording(false);
     }
-  }, [clearRecording, stopRecording]);
+  }, [clearRecording, maxRecordingMs, stopRecording]);
 
   useEffect(() => {
     return () => {

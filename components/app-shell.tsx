@@ -2,6 +2,7 @@ import {
   BookOpen,
   BookOpenText,
   CalendarDays,
+  Headphones,
   LayoutDashboard,
   Library,
   Repeat,
@@ -12,6 +13,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
+  { href: "/listening", label: "听力实验室", icon: Headphones },
   { href: "/", label: "仪表盘", icon: LayoutDashboard },
   { href: "/today", label: "今日学习", icon: CalendarDays },
   { href: "/kana", label: "五十音", icon: BookOpen },
