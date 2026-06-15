@@ -22,7 +22,7 @@ const topicBase = {
 };
 
 describe("TopicOverview", () => {
-  it("groups N4 topics and keeps locked topics non-interactive", () => {
+  it("groups N4 topics and keeps available topics interactive", () => {
     const courses: CurriculumCourseView[] = [
       {
         id: "course-n4",
@@ -39,8 +39,7 @@ describe("TopicOverview", () => {
             code: "n4-experiences-plans",
             title: "经历、想法与计划",
             orderIndex: 2,
-            unlockState: "locked",
-            lockReason: "完成前一主题后解锁",
+            unlockState: "available",
           },
         ],
       },
@@ -53,8 +52,8 @@ describe("TopicOverview", () => {
       screen.getByRole("link", { name: /动词变化与动作连接/ }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("link", { name: /经历、想法与计划/ }),
-    ).toBeNull();
-    expect(screen.getByText("完成前一主题后解锁")).toBeTruthy();
+      screen.getByRole("link", { name: /经历、想法与计划/ }),
+    ).toBeTruthy();
+    expect(screen.getByText("可自由选择")).toBeTruthy();
   });
 });

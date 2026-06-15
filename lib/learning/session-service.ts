@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import {
+  getKnowledgeItem,
   mapKnowledgeItemRow,
   mapQuestionTemplateRow,
   listQuestionTemplatesForItem,
@@ -53,6 +54,8 @@ import {
   buildCourseUnlockState,
   jlptCourseOrder,
 } from "@/lib/learning/course-unlock";
+import { applyConfirmationResult } from "@/lib/placement/route-preferences";
+import { upsertRouteConfirmations } from "@/lib/db/repositories/placement-repository";
 
 type PlanningData = Pick<
   PlanDailySessionInput,
@@ -94,11 +97,22 @@ type ContentDependency<C> = {
   ): Promise<QuestionTemplateRecord[]>;
 };
 
+type ConfirmationDependency<C> = {
+  recordResult(
+    connection: C,
+    userId: string,
+    knowledgeItemId: string,
+    isCorrect: boolean,
+    occurredAt: string,
+  ): Promise<void>;
+};
+
 type SessionServiceDependencies<C> = {
   repository: SessionRepository<C>;
   planner: PlannerDependency<C>;
   answer: AnswerDependency<C>;
   content: ContentDependency<C>;
+  confirmation?: ConfirmationDependency<C>;
   transaction<T>(work: (connection: C) => Promise<T>): Promise<T>;
   createId(): string;
   now(): Date;
@@ -131,11 +145,33 @@ const productionContent: ContentDependency<PoolConnection> = {
   listQuestionTemplatesForItem,
 };
 
+const productionConfirmation: ConfirmationDependency<PoolConnection> = {
+  async recordResult(
+    connection,
+    userId,
+    knowledgeItemId,
+    isCorrect,
+    occurredAt,
+  ) {
+    const item = await getKnowledgeItem(connection, knowledgeItemId);
+    if (!item) return;
+    const confirmations = await listRouteConfirmations(connection, userId);
+    const confirmation = confirmations.find(
+      (record) => record.scopeId === item.topicId,
+    );
+    if (!confirmation) return;
+    await upsertRouteConfirmations(connection, [
+      applyConfirmationResult(confirmation, isCorrect, occurredAt),
+    ]);
+  },
+};
+
 const productionService = createSessionService({
   repository: productionRepository,
   planner: productionPlanner,
   answer: productionAnswer,
   content: productionContent,
+  confirmation: productionConfirmation,
   transaction: withTransaction,
   createId: () => `session-${randomUUID()}`,
   now: () => new Date(),
@@ -305,6 +341,15 @@ function createSessionService<C>(dependencies: SessionServiceDependencies<C>) {
           occurredAt: dependencies.now().toISOString(),
         });
         const completedAt = dependencies.now().toISOString();
+        if (task.segment === "confirmation") {
+          await dependencies.confirmation?.recordResult(
+            connection,
+            input.userId,
+            task.knowledgeItemId,
+            answerResult.isCorrect,
+            completedAt,
+          );
+        }
         let tasks = await dependencies.repository.listSessionTasks(connection, session.id);
         const completedTask: SessionTaskRecord = {
           ...task,

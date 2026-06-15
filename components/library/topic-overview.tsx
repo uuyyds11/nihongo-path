@@ -11,13 +11,16 @@ import React from "react";
 import type { CurriculumCourseDefinition } from "@/lib/curriculum/types";
 import type { CurriculumTopicProgress } from "@/lib/db/repositories/curriculum-repository";
 
-type TopicUnlockState = "completed" | "current" | "in_progress" | "locked";
+type TopicUnlockState =
+  | "completed"
+  | "current"
+  | "in_progress"
+  | "available";
 
 export interface CurriculumCourseView extends CurriculumCourseDefinition {
   topics: Array<
     CurriculumTopicProgress & {
       unlockState: TopicUnlockState;
-      lockReason?: string;
     }
   >;
 }
@@ -26,7 +29,7 @@ const stateLabel: Record<TopicUnlockState, string> = {
   completed: "已完成",
   current: "当前主题",
   in_progress: "学习中",
-  locked: "未解锁",
+  available: "可自由选择",
 };
 
 export function TopicOverview({
@@ -84,13 +87,10 @@ export function TopicOverview({
 
             <div className="divide-y divide-stone-300">
               {course.topics.map((topic) => {
-                const locked = topic.unlockState === "locked";
                 const content = (
                   <>
                     <span className="grid size-12 place-items-center rounded-lg bg-red-50 text-red-800">
-                      {locked ? (
-                        <LockKeyhole aria-hidden="true" className="size-5" strokeWidth={1.8} />
-                      ) : topic.unlockState === "completed" ? (
+                      {topic.unlockState === "completed" ? (
                         <Check aria-hidden="true" className="size-5" strokeWidth={1.8} />
                       ) : topic.unlockState === "current" ? (
                         <Route aria-hidden="true" className="size-5" strokeWidth={1.8} />
@@ -108,7 +108,7 @@ export function TopicOverview({
                         </span>
                       </div>
                       <p className="mt-1 max-w-[65ch] text-pretty text-sm leading-6 text-stone-600">
-                        {locked ? topic.lockReason : topic.description}
+                        {topic.description}
                       </p>
                       <p className="mt-2 text-sm tabular-nums text-stone-500">
                         {topic.lessonCount} 个课节 · {topic.itemCount} 个学习项
@@ -117,15 +117,7 @@ export function TopicOverview({
                   </>
                 );
 
-                return locked ? (
-                  <article
-                    key={topic.id}
-                    className="grid gap-4 py-5 opacity-75 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center"
-                  >
-                    {content}
-                    <span className="text-sm font-semibold text-stone-500">等待解锁</span>
-                  </article>
-                ) : (
+                return (
                   <Link
                     key={topic.id}
                     href={`/library/${topic.code}`}

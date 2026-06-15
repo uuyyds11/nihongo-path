@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DailyGoalControl } from "@/components/learning/daily-goal-control";
 import { SessionShell } from "@/components/learning/session-shell";
+import { StartingPoint } from "@/components/placement/starting-point";
 import type {
   AnswerFeedbackRecord,
   DailyGoalRecord,
@@ -34,12 +35,30 @@ export function TodayFlow() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsStartingPoint, setNeedsStartingPoint] = useState(false);
 
   const loadSession = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
+      const pathResponse = await fetch("/api/learning-path", {
+        cache: "no-store",
+      });
+      const pathResult = (await pathResponse.json()) as {
+        preference?: unknown;
+        error?: string;
+      };
+      if (!pathResponse.ok) {
+        throw new Error(pathResult.error ?? "学习路线暂时无法加载。");
+      }
+      if (!pathResult.preference) {
+        setNeedsStartingPoint(true);
+        setSessionData(null);
+        setActiveTask(null);
+        return;
+      }
+      setNeedsStartingPoint(false);
       const response = await fetch("/api/session/today", { cache: "no-store" });
       const result = (await response.json()) as TodaySessionPayload & { error?: string };
 
@@ -202,6 +221,9 @@ export function TodayFlow() {
 
   return (
     <div className="grid gap-4">
+      {needsStartingPoint ? <StartingPoint /> : null}
+      {!needsStartingPoint ? (
+        <>
       <DailyGoalControl
         value={sessionData?.goal.targetMinutes ?? 15}
         disabled={isLoading || isSubmitting}
@@ -221,6 +243,8 @@ export function TodayFlow() {
         onSubmitAnswer={submitAnswer}
         onContinue={continueSession}
       />
+        </>
+      ) : null}
     </div>
   );
 }

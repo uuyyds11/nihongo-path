@@ -12,6 +12,10 @@ import {
 } from "@/lib/db/repositories/session-repository";
 import { buildDailyPlan } from "@/lib/learning/daily-plan";
 import { buildCourseUnlockState } from "@/lib/learning/course-unlock";
+import {
+  getLearningPreference,
+  listRouteConfirmations,
+} from "@/lib/db/repositories/placement-repository";
 import { basicKanaIds, isKanaPhaseComplete, voicedKanaIds } from "@/lib/learning/kana-srs";
 import {
   buildEvidenceBackedRoute,
@@ -43,7 +47,7 @@ export interface ReviewViewGroup {
 export async function getDashboardData() {
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date().toISOString();
-  const [modeProgress, pronunciationProgress, routeEvidence] = await Promise.all([
+  const [modeProgress, pronunciationProgress, routeEvidence, learningPath] = await Promise.all([
     queryRows<KanaModeProgressRecord>(
       "SELECT * FROM kana_mode_progress WHERE userId = ?",
       [localUserId]
@@ -53,6 +57,7 @@ export async function getDashboardData() {
       [localUserId]
     ),
     getDashboardRouteEvidence(now),
+    getLearningPathData(),
   ]);
   const pronunciationByItemId = new Map(pronunciationProgress.map((item) => [item.itemId, toPlainPronunciationRecord(item)]));
   const basicDone = isKanaPhaseComplete("basic", modeProgress, pronunciationByItemId);
@@ -78,7 +83,25 @@ export async function getDashboardData() {
     completedKanaCount,
     totalKanaCount: allKana.length,
     dueReviewCount,
+    learningPreference: learningPath.preference,
+    pendingConfirmationCount: learningPath.confirmations.filter(
+      (item) => item.status === "pending_confirmation",
+    ).length,
   };
+}
+
+async function getLearningPathData() {
+  const db = await getDb();
+  const connection = await db.getConnection();
+  try {
+    const [preference, confirmations] = await Promise.all([
+      getLearningPreference(connection, localUserId),
+      listRouteConfirmations(connection, localUserId),
+    ]);
+    return { preference: preference ?? null, confirmations };
+  } finally {
+    connection.release();
+  }
 }
 
 async function getDashboardRouteEvidence(now: string) {
@@ -101,18 +124,19 @@ export async function getCurriculumLibraryData() {
   const connection = await db.getConnection();
   try {
     const topics = await listCurriculumTopicProgress(connection, localUserId);
-    const unlock = buildCourseUnlockState({ kanaComplete: true, topics });
+    const preference = await getLearningPreference(connection, localUserId);
     const topicViews = topics.map((topic) => {
-      const unlockState = unlock.topicStates[topic.code] ?? "locked";
+      const unlockState: "completed" | "current" | "in_progress" | "available" =
+        topic.itemCount > 0 && topic.completedItemCount === topic.itemCount
+          ? "completed"
+          : preference?.currentTopicId === topic.id
+            ? "current"
+            : topic.startedItemCount > 0
+              ? "in_progress"
+              : "available";
       return {
         ...topic,
         unlockState,
-        lockReason:
-          unlockState === "locked"
-            ? topic.orderIndex === 1
-              ? "完成前一级课程后解锁"
-              : "完成前一主题后解锁"
-            : undefined,
       };
     });
     return {
