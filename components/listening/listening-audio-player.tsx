@@ -30,7 +30,11 @@ export function ListeningAudioPlayer({
       await audio.play();
       await record(speed === 0.75 ? "slow_play" : "play");
     } catch {
-      setError("音频资源暂不可用，请刷新后重试。");
+      setError(
+        audio.error
+          ? "音频资源暂不可用，请刷新后重试。"
+          : "浏览器阻止了自动播放，请使用下方播放器的播放键。",
+      );
     }
   }
 

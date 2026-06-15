@@ -76,6 +76,29 @@ test("mobile dashboard keeps primary action visible", async ({ page }) => {
   await expect(page.getByText("开始今日学习")).toBeVisible();
 });
 
+test("listening lab supports filtering and the four-step workspace", async ({ page }) => {
+  await page.goto("/listening");
+  await expect(page.getByRole("heading", { name: /从盲听到跟读/ })).toBeVisible();
+  await page.getByRole("button", { name: "N5" }).click();
+  await page.getByRole("link", { name: /はじめまして/ }).first().click();
+  await expect(page.getByRole("heading", { name: /先盲听/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "标准播放" })).toBeVisible();
+  await page.getByRole("button", { name: "显示原文" }).click();
+  await expect(page.getByText(/はじめまして/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "提交听写" })).toBeDisabled();
+});
+
+test("mobile listening workspace has no horizontal page overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/listening/listening-introduction-exchange");
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(widths.content).toBeLessThanOrEqual(widths.viewport);
+  await expect(page.getByRole("button", { name: "标准播放" })).toBeVisible();
+});
+
 test("desktop pronunciation coach saves weak pronunciation", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chrome", "pronunciation coach first version is desktop-only");
 

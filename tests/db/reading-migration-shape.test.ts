@@ -13,6 +13,11 @@ describe("reading lab migration", () => {
   });
 
   it("is registered after the placement migration", () => {
-    expect(migrations.at(-1)?.id).toBe("20260615_reading_lab");
+    const readingIndex = migrations.findIndex(
+      (migration) => migration.id === "20260615_reading_lab",
+    );
+    expect(migrations[readingIndex - 1]?.id).toBe(
+      "20260615_placement_and_flexible_path",
+    );
   });
 });
