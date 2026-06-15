@@ -1,115 +1,232 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import type { KanaDailyTask } from "@/lib/learning/types";
-import { cn } from "@/lib/utils";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { DailyGoalControl } from "@/components/learning/daily-goal-control";
+import { SessionShell } from "@/components/learning/session-shell";
+import type {
+  AnswerFeedbackRecord,
+  DailyGoalRecord,
+  DailyGoalMinutes,
+  SessionSummaryRecord,
+  SessionTaskRecord,
+  StudySessionRecord,
+} from "@/lib/learning/core-types";
 
-const stepLabels = ["预览", "复习", "学习", "练习", "小测", "总结"];
+interface TodaySessionPayload {
+  session: StudySessionRecord;
+  tasks: SessionTaskRecord[];
+  goal: DailyGoalRecord;
+}
 
-const taskTypeLabels: Record<KanaDailyTask["taskType"], string> = {
-  review: "复习",
-  learn: "学习",
-  practice: "练习",
-  quiz: "小测",
-};
+interface AnswerPayload {
+  task: SessionTaskRecord;
+  feedback: AnswerFeedbackRecord;
+  nextTask: SessionTaskRecord | null;
+  completed: boolean;
+}
 
-export function TodayFlow({ tasks }: { tasks: KanaDailyTask[] }) {
-  const [step, setStep] = useState(0);
-  const activeTask = useMemo(() => tasks[Math.min(Math.max(step - 1, 0), tasks.length - 1)], [step, tasks]);
-  const isSummary = step === stepLabels.length - 1;
+export function TodayFlow() {
+  const [sessionData, setSessionData] = useState<TodaySessionPayload | null>(null);
+  const [activeTask, setActiveTask] = useState<SessionTaskRecord | null>(null);
+  const [feedback, setFeedback] = useState<AnswerFeedbackRecord | null>(null);
+  const [queuedTask, setQueuedTask] = useState<SessionTaskRecord | null>(null);
+  const [summary, setSummary] = useState<SessionSummaryRecord | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  async function advance() {
-    const nextStep = Math.min(stepLabels.length - 1, step + 1);
-    setStep(nextStep);
-    if (nextStep === stepLabels.length - 1) {
-      await fetch("/api/daily/complete", { method: "POST" });
+  const loadSession = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/session/today", { cache: "no-store" });
+      const result = (await response.json()) as TodaySessionPayload & { error?: string };
+
+      if (!response.ok || !result.session) {
+        throw new Error(result.error ?? "今天的学习内容暂时无法加载。");
+      }
+
+      setSessionData(result);
+      setFeedback(null);
+      setQueuedTask(null);
+
+      if (result.session.status === "completed" && result.session.summary) {
+        setSummary(result.session.summary);
+        setActiveTask(null);
+        return;
+      }
+
+      const nextTask = firstPendingQuestion(result.tasks);
+      setActiveTask(nextTask);
+
+      if (!nextTask) {
+        await finishSession(result.session.id);
+      }
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "今天的学习内容暂时无法加载。");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const finishSession = useCallback(async (sessionId: string) => {
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/session/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      const result = (await response.json()) as {
+        session?: StudySessionRecord;
+        summary?: SessionSummaryRecord;
+        error?: string;
+      };
+
+      if (!response.ok || !result.summary || !result.session) {
+        throw new Error(result.error ?? "学习总结生成失败，请重试。");
+      }
+
+      setSessionData((current) =>
+        current ? { ...current, session: result.session as StudySessionRecord } : current,
+      );
+      setSummary(result.summary);
+      setActiveTask(null);
+      setFeedback(null);
+      setQueuedTask(null);
+    } catch (completeError) {
+      setError(completeError instanceof Error ? completeError.message : "学习总结生成失败，请重试。");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSession();
+  }, [loadSession]);
+
+  const completedCount = useMemo(
+    () =>
+      sessionData?.tasks.filter(
+        (task) => task.segment !== "summary" && task.status === "completed",
+      ).length ?? 0,
+    [sessionData],
+  );
+  const totalCount = useMemo(
+    () => sessionData?.tasks.filter((task) => task.segment !== "summary").length ?? 0,
+    [sessionData],
+  );
+
+  async function submitAnswer(submittedAnswer: string, responseTimeMs: number) {
+    if (!sessionData || !activeTask) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/session/answer", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": crypto.randomUUID(),
+        },
+        body: JSON.stringify({
+          sessionId: sessionData.session.id,
+          taskId: activeTask.id,
+          submittedAnswer,
+          responseTimeMs,
+        }),
+      });
+      const result = (await response.json()) as AnswerPayload & { error?: string };
+
+      if (!response.ok || !result.task || !result.feedback) {
+        throw new Error(result.error ?? "答案提交失败，请重试。");
+      }
+
+      setSessionData((current) =>
+        current
+          ? {
+              ...current,
+              tasks: current.tasks.map((task) =>
+                task.id === result.task.id ? result.task : task,
+              ),
+            }
+          : current,
+      );
+      setFeedback(result.feedback);
+      setQueuedTask(result.nextTask?.segment === "summary" ? null : result.nextTask);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "答案提交失败，请重试。");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
+  async function continueSession() {
+    if (!sessionData) {
+      return;
+    }
+
+    if (queuedTask) {
+      setActiveTask(queuedTask);
+      setFeedback(null);
+      setQueuedTask(null);
+      return;
+    }
+
+    await finishSession(sessionData.session.id);
+  }
+
+  async function updateGoal(targetMinutes: DailyGoalMinutes) {
+    setError(null);
+    const response = await fetch("/api/session/goal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetMinutes }),
+    });
+    const result = (await response.json()) as DailyGoalRecord & { error?: string };
+
+    if (!response.ok) {
+      const message = result.error ?? "每日目标保存失败，请重试。";
+      setError(message);
+      throw new Error(message);
+    }
+
+    setSessionData((current) => (current ? { ...current, goal: result } : current));
+  }
+
   return (
-    <section className="rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm sm:p-6">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-6" aria-label="今日学习步骤">
-        {stepLabels.map((label, index) => (
-          <button
-            key={label}
-            className={cn(
-              "min-h-11 rounded-lg border px-3 text-sm font-medium text-stone-600",
-              index === step ? "border-red-700 bg-white text-stone-950" : "border-stone-200 bg-stone-50"
-            )}
-            type="button"
-            onClick={() => setStep(index)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <div className="grid gap-4">
+      <DailyGoalControl
+        value={sessionData?.goal.targetMinutes ?? 15}
+        disabled={isLoading || isSubmitting}
+        onChange={updateGoal}
+      />
+      <SessionShell
+        session={sessionData?.session ?? null}
+        task={activeTask}
+        feedback={feedback}
+        summary={summary}
+        completedCount={completedCount}
+        totalCount={totalCount}
+        isLoading={isLoading}
+        isSubmitting={isSubmitting}
+        error={error}
+        onRetryLoad={loadSession}
+        onSubmitAnswer={submitAnswer}
+        onContinue={continueSession}
+      />
+    </div>
+  );
+}
 
-      <div className="mt-8 grid min-h-72 content-center rounded-lg border border-stone-200 bg-white p-5">
-        {step === 0 ? (
-          <div>
-            <p className="text-sm font-semibold text-red-800">学习预览</p>
-            <h1 className="mt-3 max-w-2xl text-balance text-4xl font-semibold leading-tight text-stone-950">
-              今天有 {tasks.length} 个专注任务。
-            </h1>
-            <p className="mt-4 max-w-[62ch] text-pretty leading-7 text-stone-600">
-              按顺序完成一轮。范围保持小，结束要清楚，薄弱项交给明天复习。
-            </p>
-            <div className="mt-5 grid gap-2">
-              {tasks.map((task) => (
-                <article key={task.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3">
-                  <strong className="text-stone-950">{task.title}</strong>
-                  <span className="ml-3 text-sm text-stone-500">{task.estimatedMinutes} 分钟</span>
-                </article>
-              ))}
-            </div>
-          </div>
-        ) : isSummary ? (
-          <div>
-            <CheckCircle2 aria-hidden="true" className="size-10 text-green-700" strokeWidth={1.8} />
-            <h1 className="mt-3 max-w-2xl text-balance text-4xl font-semibold leading-tight text-stone-950">今天的学习完成了。</h1>
-            <p className="mt-4 max-w-[62ch] text-pretty leading-7 text-stone-600">
-              练习结果会保存下来。复习页会继续提醒你关注薄弱内容。
-            </p>
-          </div>
-        ) : (
-          <div>
-            <p className="text-sm font-semibold text-red-800">{taskTypeLabels[activeTask.taskType]}</p>
-            <h1 className="mt-3 max-w-2xl text-balance text-4xl font-semibold leading-tight text-stone-950">{activeTask.title}</h1>
-            <p className="mt-4 max-w-[62ch] text-pretty leading-7 text-stone-600">{activeTask.description}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                className="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                href={activeTask.href}
-              >
-                开始这个任务
-              </a>
-              <span className="text-sm text-stone-500">
-                {activeTask.targetItemIds.length > 0 ? `目标 ${activeTask.targetItemIds.length} 个假名` : "根据当前进度自动安排"}
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-5 flex justify-between gap-3">
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 px-4 text-sm font-semibold text-stone-950 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-          onClick={() => setStep(Math.max(0, step - 1))}
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.8} />
-          返回
-        </button>
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-          onClick={() => void advance()}
-        >
-          {isSummary ? "已完成" : "继续"}
-          <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />
-        </button>
-      </div>
-    </section>
+function firstPendingQuestion(tasks: SessionTaskRecord[]): SessionTaskRecord | null {
+  return (
+    tasks.find((task) => task.status === "pending" && task.segment !== "summary") ?? null
   );
 }

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { allKana, kanaRows } from "@/lib/content/kana";
 
 describe("kana content", () => {
@@ -25,6 +27,14 @@ describe("kana content", () => {
       expect(item.mouthShape.length).toBeGreaterThan(4);
       expect(item.commonMistake.length).toBeGreaterThan(4);
       expect(item.audioKey).toBe(item.id);
+    }
+  });
+
+  it("has a non-empty local pronunciation file for every item", () => {
+    for (const item of allKana) {
+      const audioPath = join(process.cwd(), "public", "audio", "kana", `${item.audioKey}.mp3`);
+      expect(existsSync(audioPath), audioPath).toBe(true);
+      expect(statSync(audioPath).size, audioPath).toBeGreaterThan(0);
     }
   });
 

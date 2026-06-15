@@ -1,11 +1,24 @@
 import { allKana, kanaRows } from "@/lib/content/kana";
-import { n5Grammar, n5Vocabulary } from "@/lib/content/n5";
+import { curriculumCourses } from "@/lib/curriculum";
 import { queryRows } from "@/lib/db/client";
+import { getDb } from "@/lib/db/pool";
+import {
+  getCurriculumTopicDetail,
+  listCurriculumTopicProgress,
+} from "@/lib/db/repositories/curriculum-repository";
+import {
+  countDueMemoryStates,
+  listCompletedStudyDates,
+} from "@/lib/db/repositories/session-repository";
 import { buildDailyPlan } from "@/lib/learning/daily-plan";
+import { buildCourseUnlockState } from "@/lib/learning/course-unlock";
 import { basicKanaIds, isKanaPhaseComplete, voicedKanaIds } from "@/lib/learning/kana-srs";
+import {
+  buildEvidenceBackedRoute,
+  calculateStudyStreak,
+} from "@/lib/learning/route-progress";
 import type {
   KanaModeProgressRecord,
-  LearningStage,
   MistakeRecord,
   PronunciationProgressRecord,
 } from "@/lib/learning/types";
@@ -27,20 +40,10 @@ export interface ReviewViewGroup {
   items: ReviewViewItem[];
 }
 
-export function getRouteStages(): LearningStage[] {
-  return [
-    { code: "kana", title: "五十音", description: "平假名与片假名基础", orderIndex: 1 },
-    { code: "n5", title: "N5", description: "入门词汇、语法和简单句", orderIndex: 2 },
-    { code: "n4", title: "N4", description: "核心语法和日常阅读", orderIndex: 3 },
-    { code: "n3", title: "N3", description: "中级阅读和听力基础", orderIndex: 4 },
-    { code: "n2", title: "N2", description: "高级理解与考试练习", orderIndex: 5 },
-    { code: "n1", title: "N1", description: "高阶阅读、语感和考试准备", orderIndex: 6 },
-  ];
-}
-
 export async function getDashboardData() {
   const today = new Date().toISOString().slice(0, 10);
-  const [modeProgress, pronunciationProgress] = await Promise.all([
+  const now = new Date().toISOString();
+  const [modeProgress, pronunciationProgress, routeEvidence] = await Promise.all([
     queryRows<KanaModeProgressRecord>(
       "SELECT * FROM kana_mode_progress WHERE userId = ?",
       [localUserId]
@@ -49,6 +52,7 @@ export async function getDashboardData() {
       "SELECT * FROM pronunciation_progress WHERE userId = ?",
       [localUserId]
     ),
+    getDashboardRouteEvidence(now),
   ]);
   const pronunciationByItemId = new Map(pronunciationProgress.map((item) => [item.itemId, toPlainPronunciationRecord(item)]));
   const basicDone = isKanaPhaseComplete("basic", modeProgress, pronunciationByItemId);
@@ -59,25 +63,78 @@ export async function getDashboardData() {
   const learnedIds = new Set(modeProgress.map((item) => item.itemId));
   const newItemIds = phaseIds.filter((itemId) => !learnedIds.has(itemId)).slice(0, 5);
   const completedKanaCount = modeProgress.filter((item) => item.mode === "recognition" && item.status === "mastered").length;
-  const dueReviewCount = dueItemIds.length;
+  const dueReviewCount = routeEvidence.dueReviewCount;
   const stageCode = basicDone && voicedDone ? "n5" : "kana";
 
   return {
     plan: buildDailyPlan({ stageCode, completedKanaCount, dueReviewCount, phase, newItemIds, dueItemIds }, today),
-    route: getRouteStages(),
-    streak: 1,
+    route: buildEvidenceBackedRoute({
+      kanaCompletedCount: completedKanaCount,
+      kanaTotalCount: allKana.length,
+      kanaComplete: basicDone && voicedDone,
+      topics: routeEvidence.topics,
+    }),
+    streak: calculateStudyStreak(routeEvidence.completedDates, today),
     completedKanaCount,
     totalKanaCount: allKana.length,
     dueReviewCount,
   };
 }
 
-export function getLibraryData() {
-  return {
-    kanaCount: allKana.length,
-    vocabulary: n5Vocabulary,
-    grammar: n5Grammar,
-  };
+async function getDashboardRouteEvidence(now: string) {
+  const db = await getDb();
+  const connection = await db.getConnection();
+  try {
+    const [topics, completedDates, dueReviewCount] = await Promise.all([
+      listCurriculumTopicProgress(connection, localUserId),
+      listCompletedStudyDates(connection, localUserId),
+      countDueMemoryStates(connection, localUserId, now),
+    ]);
+    return { topics, completedDates, dueReviewCount };
+  } finally {
+    connection.release();
+  }
+}
+
+export async function getCurriculumLibraryData() {
+  const db = await getDb();
+  const connection = await db.getConnection();
+  try {
+    const topics = await listCurriculumTopicProgress(connection, localUserId);
+    const unlock = buildCourseUnlockState({ kanaComplete: true, topics });
+    const topicViews = topics.map((topic) => {
+      const unlockState = unlock.topicStates[topic.code] ?? "locked";
+      return {
+        ...topic,
+        unlockState,
+        lockReason:
+          unlockState === "locked"
+            ? topic.orderIndex === 1
+              ? "完成前一级课程后解锁"
+              : "完成前一主题后解锁"
+            : undefined,
+      };
+    });
+    return {
+      kanaCount: allKana.length,
+      courses: curriculumCourses.map((course) => ({
+        ...course,
+        topics: topicViews.filter((topic) => topic.courseCode === course.code),
+      })),
+    };
+  } finally {
+    connection.release();
+  }
+}
+
+export async function getCurriculumTopicPageData(topicCode: string) {
+  const db = await getDb();
+  const connection = await db.getConnection();
+  try {
+    return await getCurriculumTopicDetail(connection, topicCode);
+  } finally {
+    connection.release();
+  }
 }
 
 export async function getKanaPageData() {

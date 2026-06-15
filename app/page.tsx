@@ -19,7 +19,7 @@ export default async function HomePage() {
           totalKanaCount={data.totalKanaCount}
           dueReviewCount={data.dueReviewCount}
         />
-        <RouteMap stages={data.route} currentCode={data.plan.stageCode} />
+        <RouteMap stages={data.route} />
       </main>
     </AppShell>
   );

@@ -1,8 +1,7 @@
 "use client";
 
-import { Volume2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useSpeechSynthesis } from "@/components/kana/use-speech-synthesis";
+import { KanaAudioPlayer } from "@/components/kana/kana-audio-player";
 import type { KanaItem, KanaModeProgressRecord, KanaPracticeDirection, KanaPracticeMode } from "@/lib/learning/types";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +30,6 @@ function promptFor(mode: KanaPracticeMode, current: KanaItem) {
 export function KanaTrainingCard({ allKana, current, currentIndex, mode, progress, onProgress, onNext }: KanaTrainingCardProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const speech = useSpeechSynthesis();
   const prompt = promptFor(mode, current);
   const answer = mode === "kana_pair" ? current.katakana : mode === "listening" ? current.hiragana : current.romaji;
   const options = useMemo(() => {
@@ -68,14 +66,9 @@ export function KanaTrainingCard({ allKana, current, currentIndex, mode, progres
         <div className="text-center">
           <strong className="block text-8xl font-semibold">{prompt.display}</strong>
           {mode === "listening" ? (
-            <button
-              type="button"
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-              onClick={() => speech.speak(current)}
-            >
-              <Volume2 aria-hidden="true" className="size-4" strokeWidth={1.8} />
-              {speech.isSpeaking ? "播放中" : "播放标准音"}
-            </button>
+            <div className="mt-4">
+              <KanaAudioPlayer audioKey={current.audioKey} compact />
+            </div>
           ) : (
             <span className="mt-3 block text-base font-semibold text-stone-500">{mode === "kana_pair" ? "选择片假名" : "选择 romaji"}</span>
           )}
@@ -103,8 +96,6 @@ export function KanaTrainingCard({ allKana, current, currentIndex, mode, progres
       ) : (
         <p className="text-pretty text-sm text-stone-600">{current.hint}</p>
       )}
-      {speech.message ? <p className="rounded-lg border border-stone-200 bg-white p-3 text-sm text-stone-600">{speech.message.text}</p> : null}
-
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-stone-500">当前状态：{progress?.status ?? "new"}</p>
         <button
