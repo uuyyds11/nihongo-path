@@ -11,6 +11,7 @@ describe("n5 curriculum migration", () => {
       "20260614-n4-curriculum",
       "20260614-n3-n1-curriculum",
       "20260615_placement_and_flexible_path",
+      "20260615_reading_lab",
     ]);
   });
 
