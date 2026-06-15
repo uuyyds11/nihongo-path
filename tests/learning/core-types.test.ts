@@ -154,7 +154,13 @@ type _CoreTypeContractAssertions = [
         sessionId: string;
         userId: string;
         orderIndex: number;
-        segment: "warmup" | "lesson" | "reinforcement" | "retry" | "summary";
+        segment:
+          | "warmup"
+          | "confirmation"
+          | "lesson"
+          | "reinforcement"
+          | "retry"
+          | "summary";
         status: "pending" | "active" | "completed" | "skipped";
         knowledgeItemId: string | null;
         questionTemplateId: string | null;

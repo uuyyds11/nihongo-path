@@ -278,6 +278,32 @@ export async function getNextCurriculumLesson(
   };
 }
 
+export async function listConfirmationSampleItemIds(
+  connection: PoolConnection,
+  userId: string,
+  topicIds: string[],
+  limit: number,
+): Promise<string[]> {
+  if (topicIds.length === 0 || limit <= 0) return [];
+  const placeholders = topicIds.map(() => "?").join(", ");
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT ki.id
+     FROM knowledge_items ki
+     LEFT JOIN mastery_states ms
+       ON ms.userId = ? AND ms.knowledgeItemId = ki.id
+     LEFT JOIN memory_states mem
+       ON mem.userId = ? AND mem.knowledgeItemId = ki.id
+     WHERE ki.active = 1
+       AND ki.topicId IN (${placeholders})
+       AND ms.knowledgeItemId IS NULL
+       AND mem.knowledgeItemId IS NULL
+     ORDER BY ki.topicId, ki.difficulty, ki.id
+     LIMIT ?`,
+    [userId, userId, ...topicIds, limit],
+  );
+  return rows.map((row) => String(row.id));
+}
+
 function parseJsonObject(value: unknown): Record<string, unknown> {
   if (typeof value === "string") return JSON.parse(value) as Record<string, unknown>;
   return value as Record<string, unknown>;

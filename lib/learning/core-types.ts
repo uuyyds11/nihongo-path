@@ -113,7 +113,13 @@ export type DailyGoalMinutes = 10 | 15 | 20;
 
 export type StudySessionStatus = "active" | "completed" | "abandoned";
 
-export type SessionTaskSegment = "warmup" | "lesson" | "reinforcement" | "retry" | "summary";
+export type SessionTaskSegment =
+  | "warmup"
+  | "confirmation"
+  | "lesson"
+  | "reinforcement"
+  | "retry"
+  | "summary";
 
 export type SessionTaskStatus = "pending" | "active" | "completed" | "skipped";
 

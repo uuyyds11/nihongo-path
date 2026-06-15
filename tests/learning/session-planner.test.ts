@@ -24,6 +24,7 @@ function plan(targetMinutes: DailyGoalMinutes, dueItemIds: string[] = [], weakIt
     now: "2026-06-10T09:00:00.000Z",
     dueItemIds,
     weakItemIds,
+    confirmationItemIds: [],
     nextLessonItemIds: kanaCoreSeed.knowledgeItems.slice(0, 20).map((item) => item.id),
     knowledgeItems: kanaCoreSeed.knowledgeItems.slice(0, 20),
     questionTemplatesByItemId: templatesByItemId(),
@@ -97,6 +98,7 @@ describe("planDailySession", () => {
       now: "2026-06-10T09:00:00.000Z",
       dueItemIds: [],
       weakItemIds: [],
+      confirmationItemIds: [],
       nextLessonItemIds,
       knowledgeItems: kanaCoreSeed.knowledgeItems.slice(0, 20),
       questionTemplatesByItemId: templatesByItemId(),
@@ -111,5 +113,29 @@ describe("planDailySession", () => {
         .filter((task) => task.segment === "reinforcement")
         .every((task) => nextLessonItemIds.includes(task.knowledgeItemId ?? "")),
     ).toBe(true);
+  });
+
+  it.each([
+    [10, 1],
+    [15, 2],
+    [20, 3],
+  ] as const)("limits confirmation tasks for %i minutes", (targetMinutes, maximum) => {
+    const tasks = planDailySession({
+      sessionId: "session-confirmation",
+      userId: "user-1",
+      targetMinutes,
+      date: "2026-06-10",
+      now: "2026-06-10T09:00:00.000Z",
+      dueItemIds: [],
+      weakItemIds: [],
+      confirmationItemIds: ["kana-a", "kana-i", "kana-u", "kana-e"],
+      nextLessonItemIds: [],
+      knowledgeItems: kanaCoreSeed.knowledgeItems.slice(0, 20),
+      questionTemplatesByItemId: templatesByItemId(),
+    });
+
+    expect(
+      tasks.filter((task) => task.segment === "confirmation").length,
+    ).toBeLessThanOrEqual(maximum);
   });
 });

@@ -14,6 +14,7 @@ export interface PlanDailySessionInput {
   now: string;
   dueItemIds: string[];
   weakItemIds: string[];
+  confirmationItemIds?: string[];
   nextLessonItemIds: string[];
   knowledgeItems: KnowledgeItemRecord[];
   questionTemplatesByItemId: Map<string, QuestionTemplateRecord[]>;
@@ -46,6 +47,23 @@ export function planDailySession(input: PlanDailySessionInput): SessionTaskRecor
   }
 
   const usedItemIds = new Set(seeds.map((seed) => seed.itemId));
+  const confirmationLimit = confirmationBudgetFor(input.targetMinutes);
+  const confirmationIds = uniqueKnownIds(
+    input.confirmationItemIds ?? [],
+    activeItemIds,
+  ).filter((id) => !usedItemIds.has(id));
+
+  for (const itemId of confirmationIds.slice(0, confirmationLimit)) {
+    if (seeds.length >= questionBudget) break;
+    const template = firstActiveTemplate(
+      input.questionTemplatesByItemId.get(itemId),
+    );
+    if (template) {
+      seeds.push({ segment: "confirmation", itemId, template });
+      usedItemIds.add(itemId);
+    }
+  }
+
   const lessonBudget = Math.min(lessonBudgetFor(input.targetMinutes), questionBudget - seeds.length);
   const orderedLessonItems = input.nextLessonItemIds
     .map((itemId) => activeItems.find((item) => item.id === itemId))
@@ -151,6 +169,12 @@ function lessonBudgetFor(targetMinutes: DailyGoalMinutes): number {
     return 7;
   }
   return 5;
+}
+
+function confirmationBudgetFor(targetMinutes: DailyGoalMinutes): number {
+  if (targetMinutes === 10) return 1;
+  if (targetMinutes === 20) return 3;
+  return 2;
 }
 
 function lessonTaskCount(seeds: TaskSeed[]): number {

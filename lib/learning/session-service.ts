@@ -7,8 +7,13 @@ import {
 } from "@/lib/db/repositories/content-repository";
 import {
   getNextCurriculumLesson,
+  listConfirmationSampleItemIds,
   listCurriculumTopicProgress,
 } from "@/lib/db/repositories/curriculum-repository";
+import {
+  getLearningPreference,
+  listRouteConfirmations,
+} from "@/lib/db/repositories/placement-repository";
 import {
   getDailyGoal,
   getSessionById,
@@ -38,21 +43,21 @@ import type {
   StudySessionRecord,
 } from "@/lib/learning/core-types";
 import { coerceDailyGoalMinutes, defaultDailyGoalMinutes } from "@/lib/learning/daily-goal";
-import {
-  buildCourseUnlockState,
-  jlptCourseOrder,
-} from "@/lib/learning/course-unlock";
 import { createAnswerFeedback } from "@/lib/learning/session-feedback";
 import {
   planDailySession,
   type PlanDailySessionInput,
 } from "@/lib/learning/session-planner";
 import { insertDelayedRetry } from "@/lib/learning/session-retry";
+import {
+  buildCourseUnlockState,
+  jlptCourseOrder,
+} from "@/lib/learning/course-unlock";
 
 type PlanningData = Pick<
   PlanDailySessionInput,
   "dueItemIds" | "weakItemIds" | "knowledgeItems" | "questionTemplatesByItemId"
-  | "nextLessonItemIds"
+  | "nextLessonItemIds" | "confirmationItemIds"
 >;
 
 type SessionRepository<C> = {
@@ -449,6 +454,9 @@ function phaseForSegment(
   if (segment === "reinforcement") {
     return "reinforcement";
   }
+  if (segment === "confirmation") {
+    return "free_practice";
+  }
   return "lesson";
 }
 
@@ -488,6 +496,7 @@ async function loadPlanningInput(
   userId: string,
   now: Date,
 ): Promise<PlanningData> {
+  const preference = await getLearningPreference(connection, userId);
   const [knowledgeRows] = await connection.execute<RowDataPacket[]>(
     `SELECT id, topicId, kind, slug, title, contentJson, difficulty, primarySkill, active
      FROM knowledge_items
@@ -517,7 +526,25 @@ async function loadPlanningInput(
   );
   const questionTemplatesByItemId = new Map<string, QuestionTemplateRecord[]>();
   const topicProgress = await listCurriculumTopicProgress(connection, userId);
-  const allowedTopicIds = selectAllowedNewLessonTopicIds(topicProgress);
+  const allowedTopicIds = preference
+    ? [
+        preference.currentTopicId ??
+          topicProgress
+            .filter((topic) => topic.courseCode === preference.currentLevel)
+            .sort((left, right) => left.orderIndex - right.orderIndex)[0]?.id,
+      ].filter((topicId): topicId is string => Boolean(topicId))
+    : selectAllowedNewLessonTopicIds(topicProgress);
+  const confirmations = preference
+    ? await listRouteConfirmations(connection, userId)
+    : [];
+  const confirmationItemIds = await listConfirmationSampleItemIds(
+    connection,
+    userId,
+    confirmations
+      .filter((item) => item.status === "pending_confirmation")
+      .map((item) => item.scopeId),
+    3,
+  );
   const nextLesson = await getNextCurriculumLesson(
     connection,
     userId,
@@ -534,6 +561,7 @@ async function loadPlanningInput(
   return {
     dueItemIds: dueRows.map((row) => String(row.knowledgeItemId)),
     weakItemIds: weakRows.map((row) => String(row.knowledgeItemId)),
+    confirmationItemIds,
     nextLessonItemIds:
       nextLesson?.knowledgeItemIds ??
       knowledgeRows

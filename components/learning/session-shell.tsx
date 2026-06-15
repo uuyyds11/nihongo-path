@@ -28,6 +28,7 @@ interface SessionShellProps {
 
 const segmentLabels: Record<SessionTaskRecord["segment"], string> = {
   warmup: "复习热身",
+  confirmation: "基础抽查",
   lesson: "今日新内容",
   reinforcement: "巩固练习",
   retry: "再练一次",
