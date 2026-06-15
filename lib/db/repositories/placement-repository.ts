@@ -288,3 +288,15 @@ export async function upsertRouteConfirmations(
     );
   }
 }
+
+export async function replaceRouteConfirmations(
+  connection: PoolConnection,
+  userId: string,
+  records: RouteConfirmationRecord[],
+): Promise<void> {
+  await connection.execute(
+    "DELETE FROM route_confirmations WHERE userId = ?",
+    [userId],
+  );
+  await upsertRouteConfirmations(connection, records);
+}

@@ -78,6 +78,11 @@ export async function getDashboardData() {
       kanaTotalCount: allKana.length,
       kanaComplete: basicDone && voicedDone,
       topics: routeEvidence.topics,
+      flexibleAccess: true,
+      currentTopicCode:
+        routeEvidence.topics.find(
+          (topic) => topic.id === learningPath.preference?.currentTopicId,
+        )?.code ?? null,
     }),
     streak: calculateStudyStreak(routeEvidence.completedDates, today),
     completedKanaCount,

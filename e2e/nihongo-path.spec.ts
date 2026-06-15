@@ -6,7 +6,9 @@ test("dashboard shows daily tasks and route", async ({ page }) => {
   await expect(page.getByText("开始今日学习")).toBeVisible();
   await expect(page.getByText("通往 N1")).toBeVisible();
   await expect(page.getByRole("link", { name: "五十音" })).toBeVisible();
-  await expect(page.locator("article").filter({ hasText: "N1" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /真实媒体与综合概括/ }),
+  ).toBeVisible();
 });
 
 test("today flow shows executable kana foundation tasks", async ({ page }) => {

@@ -7,6 +7,7 @@ const stateLabels = {
   completed: "已完成",
   current: "当前路线",
   in_progress: "学习中",
+  available: "可自由选择",
   locked: "未解锁",
 };
 

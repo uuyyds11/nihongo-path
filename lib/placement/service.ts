@@ -11,6 +11,7 @@ import {
   insertPlacementAttempt,
   listPlacementAnswers,
   listRouteConfirmations,
+  replaceRouteConfirmations,
   updatePlacementAttempt,
   upsertLearningPreference,
   upsertRouteConfirmations,
@@ -42,6 +43,7 @@ const repository = {
   getLearningPreference,
   upsertLearningPreference,
   listRouteConfirmations,
+  replaceRouteConfirmations,
   upsertRouteConfirmations,
 };
 
@@ -279,8 +281,9 @@ function createPlacementService<C>(
           connection,
           selection.preference,
         );
-        await dependencies.repository.upsertRouteConfirmations(
+        await dependencies.repository.replaceRouteConfirmations(
           connection,
+          input.userId,
           selection.confirmations,
         );
         return {
@@ -310,8 +313,9 @@ function createPlacementService<C>(
           connection,
           selection.preference,
         );
-        await dependencies.repository.upsertRouteConfirmations(
+        await dependencies.repository.replaceRouteConfirmations(
           connection,
+          input.userId,
           selection.confirmations,
         );
         return selection;

@@ -1,7 +1,15 @@
-import { buildCourseUnlockState } from "@/lib/learning/course-unlock";
+import {
+  buildCourseUnlockState,
+  isTopicComplete,
+} from "@/lib/learning/course-unlock";
 import type { CurriculumCourseCode } from "@/lib/curriculum/types";
 
-export type RouteStageState = "completed" | "current" | "in_progress" | "locked";
+export type RouteStageState =
+  | "completed"
+  | "current"
+  | "in_progress"
+  | "available"
+  | "locked";
 
 export interface TopicProgressEvidence {
   courseCode: CurriculumCourseCode;
@@ -57,6 +65,8 @@ export function buildEvidenceBackedRoute(input: {
   kanaTotalCount: number;
   kanaComplete: boolean;
   topics: TopicProgressEvidence[];
+  flexibleAccess?: boolean;
+  currentTopicCode?: string | null;
 }): DashboardRouteStage[] {
   const kanaState: RouteStageState = input.kanaComplete
     ? "completed"
@@ -78,7 +88,15 @@ export function buildEvidenceBackedRoute(input: {
         left.orderIndex - right.orderIndex,
     )
     .map((topic, index): DashboardRouteStage => {
-      const state = unlock.topicStates[topic.code] ?? "locked";
+      const state: RouteStageState = input.flexibleAccess
+        ? isTopicComplete(topic)
+          ? "completed"
+          : input.currentTopicCode === topic.code
+            ? "current"
+            : topic.startedItemCount > 0
+              ? "in_progress"
+              : "available"
+        : (unlock.topicStates[topic.code] ?? "locked");
       return {
         code: topic.code,
         title: topic.title,
@@ -96,7 +114,10 @@ export function buildEvidenceBackedRoute(input: {
           topic.itemCount === 0
             ? 0
             : Math.round((topic.completedItemCount / topic.itemCount) * 100),
-        href: state === "locked" ? undefined : `/library/${topic.code}`,
+        href:
+          state === "locked" && !input.flexibleAccess
+            ? undefined
+            : `/library/${topic.code}`,
       };
     });
 
