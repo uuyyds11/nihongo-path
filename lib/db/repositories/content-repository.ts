@@ -3,6 +3,10 @@ import type {
   KnowledgeItemRecord,
   QuestionTemplateRecord,
 } from "@/lib/learning/core-types";
+import type {
+  PlacementQuestion,
+  PlacementSkill,
+} from "@/lib/placement/types";
 
 function parseJsonRecord(value: unknown): Record<string, unknown> {
   if (typeof value === "string") {
@@ -99,4 +103,57 @@ export async function listQuestionTemplatesForItem(
   );
 
   return rows.map(mapQuestionTemplateRow);
+}
+
+export async function listPlacementQuestions(
+  connection: PoolConnection,
+): Promise<PlacementQuestion[]> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT qt.id AS questionTemplateId, qt.primaryKnowledgeItemId AS knowledgeItemId,
+            qt.promptJson, qt.answerJson, qt.difficulty,
+            ki.kind, ki.primarySkill, ki.contentJson, c.code AS courseCode
+     FROM question_templates qt
+     JOIN knowledge_items ki
+       ON ki.id = qt.primaryKnowledgeItemId AND ki.active = 1
+     JOIN topics t ON t.id = ki.topicId AND t.active = 1
+     JOIN courses c ON c.id = t.courseId AND c.active = 1
+     WHERE qt.active = 1
+       AND qt.questionType IN
+         ('multiple_choice', 'typed_recall', 'grammar_gap', 'kanji_reading')
+     ORDER BY c.code DESC, ki.primarySkill, qt.difficulty, qt.id`,
+  );
+
+  return rows.flatMap((row): PlacementQuestion[] => {
+    const content = parseJsonRecord(row.contentJson);
+    const skill = placementSkillFor(row, content);
+    if (!skill) return [];
+
+    return [
+      {
+        questionTemplateId: String(row.questionTemplateId),
+        knowledgeItemId: String(row.knowledgeItemId),
+        level: row.kind === "kana" ? "kana" : String(row.courseCode) as PlacementQuestion["level"],
+        skill,
+        difficulty: Number(row.difficulty),
+        prompt: parseJsonRecord(row.promptJson),
+        answer: parseJsonRecord(row.answerJson),
+      },
+    ];
+  });
+}
+
+function placementSkillFor(
+  row: RowDataPacket,
+  content: Record<string, unknown>,
+): PlacementSkill | null {
+  if (row.kind === "kana") return "kana";
+  if (content.contentType === "reading") return "reading";
+  if (
+    row.primarySkill === "vocabulary" ||
+    row.primarySkill === "kanji" ||
+    row.primarySkill === "grammar"
+  ) {
+    return row.primarySkill;
+  }
+  return null;
 }
