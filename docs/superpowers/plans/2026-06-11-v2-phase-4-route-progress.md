@@ -73,4 +73,3 @@
 - [ ] Run `npm run build`.
 - [ ] Open `/` in the in-app browser and verify progress, current-route emphasis, locked stages, and navigation.
 - [ ] Commit with `test: verify route progress end to end`.
-
