@@ -1,4 +1,12 @@
-import { BookOpen, CalendarDays, LayoutDashboard, Library, Repeat, Settings } from "lucide-react";
+import {
+  BookOpen,
+  BookOpenText,
+  CalendarDays,
+  LayoutDashboard,
+  Library,
+  Repeat,
+  Settings,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -9,6 +17,7 @@ const navItems = [
   { href: "/kana", label: "五十音", icon: BookOpen },
   { href: "/review", label: "复习", icon: Repeat },
   { href: "/library", label: "资料库", icon: Library },
+  { href: "/reading", label: "阅读实验室", icon: BookOpenText },
   { href: "/settings/learning-path", label: "学习路线", icon: Settings },
 ];
 
