@@ -5,6 +5,7 @@ import {
   Headphones,
   LayoutDashboard,
   Library,
+  MicVocal,
   Repeat,
   Settings,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/listening", label: "听力实验室", icon: Headphones },
+  { href: "/output", label: "输出实验室", icon: MicVocal },
   { href: "/", label: "仪表盘", icon: LayoutDashboard },
   { href: "/today", label: "今日学习", icon: CalendarDays },
   { href: "/kana", label: "五十音", icon: BookOpen },
@@ -23,16 +25,27 @@ const navItems = [
   { href: "/settings/learning-path", label: "学习路线", icon: Settings },
 ];
 
-export function AppShell({ children, className }: { children: ReactNode; className?: string }) {
+export function AppShell({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <div className="min-h-dvh bg-stone-100 text-stone-950">
       <div className="mx-auto grid min-h-dvh max-w-[1440px] grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)]">
         <aside className="border-b border-stone-300/80 bg-stone-50/90 px-4 py-4 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
           <Link className="flex items-center gap-3 text-pretty font-semibold" href="/">
-            <span className="grid size-10 place-items-center rounded-lg bg-red-700 text-lg font-bold text-white">日</span>
+            <span className="grid size-10 place-items-center rounded-lg bg-red-700 text-lg font-bold text-white">
+              日
+            </span>
             <span>Nihongo Path</span>
           </Link>
-          <nav className="mt-4 flex gap-1 overflow-x-auto lg:mt-8 lg:grid lg:gap-2" aria-label="主导航">
+          <nav
+            className="mt-4 flex gap-1 overflow-x-auto lg:mt-8 lg:grid lg:gap-2"
+            aria-label="主导航"
+          >
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -45,7 +58,9 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
             ))}
           </nav>
         </aside>
-        <div className={cn("min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8", className)}>{children}</div>
+        <div className={cn("min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8", className)}>
+          {children}
+        </div>
       </div>
     </div>
   );

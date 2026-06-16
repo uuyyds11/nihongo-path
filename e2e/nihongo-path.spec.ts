@@ -99,6 +99,29 @@ test("mobile listening workspace has no horizontal page overflow", async ({ page
   await expect(page.getByRole("button", { name: "标准播放" })).toBeVisible();
 });
 
+test("output lab supports filtering and the three-step workspace", async ({ page }) => {
+  await page.goto("/output");
+  await expect(page.getByRole("heading", { name: /把看懂和听懂/ })).toBeVisible();
+  await page.getByRole("button", { name: "N5" }).click();
+  await page.getByRole("link", { name: /复述|造句|短写作/ }).first().click();
+  await expect(page.getByRole("heading", { name: "组织输出" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "对照修正" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "提交输出" })).toBeDisabled();
+  await page.getByRole("button", { name: "查看参考" }).click();
+  await expect(page.getByText("参考表达")).toBeVisible();
+});
+
+test("mobile output workspace has no horizontal page overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/output/output-greetings-self-introduction-retell");
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(widths.content).toBeLessThanOrEqual(widths.viewport);
+  await expect(page.getByRole("button", { name: "查看参考" })).toBeVisible();
+});
+
 test("desktop pronunciation coach saves weak pronunciation", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chrome", "pronunciation coach first version is desktop-only");
 

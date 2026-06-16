@@ -13,7 +13,9 @@ describe("listening lab migration", () => {
   });
 
   it("is registered after the reading lab migration", () => {
-    expect(migrations.at(-1)?.id).toBe("20260615_listening_lab");
+    const listeningIndex = migrations.findIndex(
+      (migration) => migration.id === "20260615_listening_lab",
+    );
+    expect(migrations[listeningIndex - 1]?.id).toBe("20260615_reading_lab");
   });
 });
-

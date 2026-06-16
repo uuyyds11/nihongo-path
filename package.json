@@ -17,6 +17,7 @@
     "db:verify:placement": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-placement.ts",
     "db:verify:reading-lab": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-reading-lab.ts",
     "db:verify:listening-lab": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-listening-lab.ts",
+    "db:verify:output-lab": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/verify-output-lab.ts",
     "audio:generate:listening": "\"E:\\env\\nodejs\\node.exe\" node_modules/tsx/dist/cli.mjs scripts/generate-listening-audio.ts"
   },
   "dependencies": {

@@ -12,7 +12,7 @@ export interface BuildDailyPlanInput {
 export interface DailyPlanView {
   date: string;
   stageCode: StageCode;
-  phase: KanaPhaseCode | "n5";
+  phase: KanaPhaseCode | Exclude<StageCode, "kana">;
   estimatedMinutes: number;
   tasks: KanaDailyTask[];
 }
@@ -21,18 +21,74 @@ function task(input: DailyTask & Pick<KanaDailyTask, "mode" | "status" | "target
   return input;
 }
 
-export function buildDailyPlan(input: BuildDailyPlanInput, date = new Date().toISOString().slice(0, 10)): DailyPlanView {
-  if (input.stageCode === "n5" || input.completedKanaCount >= 71) {
+export function buildDailyPlan(
+  input: BuildDailyPlanInput,
+  date = new Date().toISOString().slice(0, 10),
+): DailyPlanView {
+  if (input.stageCode !== "kana" || input.completedKanaCount >= 71) {
+    const stageCode = input.stageCode === "kana" ? "n5" : input.stageCode;
+    const levelLabel = stageCode.toUpperCase();
     return {
       date,
-      stageCode: "n5",
-      phase: "n5",
-      estimatedMinutes: 26,
+      stageCode,
+      phase: stageCode,
+      estimatedMinutes: 32,
       tasks: [
-        task({ id: "review-due", title: `复习 ${Math.max(input.dueReviewCount, 3)} 个待巩固项目`, description: "回顾薄弱的假名和最近答错的内容。", taskType: "review", estimatedMinutes: 5, href: "/review", mode: "summary", status: "pending", targetItemIds: input.dueItemIds ?? [] }),
-        task({ id: "learn-n5-vocab", title: "学习 N5 高频词汇", description: "掌握 10 个初级高频词。", taskType: "learn", estimatedMinutes: 8, href: "/library", mode: "summary", status: "pending", targetItemIds: [] }),
-        task({ id: "practice-n5-grammar", title: "练习 1 个 N5 语法点", description: "阅读一个句型，并用短例句理解它。", taskType: "practice", estimatedMinutes: 8, href: "/library", mode: "summary", status: "pending", targetItemIds: [] }),
-        task({ id: "quiz-n5", title: "完成 N5 小测", description: "用 5 道题检查今天的学习内容。", taskType: "quiz", estimatedMinutes: 5, href: "/today", mode: "summary", status: "pending", targetItemIds: [] }),
+        task({
+          id: "review-due",
+          title: `复习 ${Math.max(input.dueReviewCount, 3)} 个待巩固项目`,
+          description: "先把到期内容和最近薄弱点拉回来，给新练习留出脑力。",
+          taskType: "review",
+          estimatedMinutes: 5,
+          href: "/review",
+          mode: "summary",
+          status: "pending",
+          targetItemIds: input.dueItemIds ?? [],
+        }),
+        task({
+          id: `learn-${stageCode}-input`,
+          title: `学习 ${levelLabel} 核心输入`,
+          description: "从资料库里处理一组词汇、句型或主题材料。",
+          taskType: "learn",
+          estimatedMinutes: 7,
+          href: "/library",
+          mode: "summary",
+          status: "pending",
+          targetItemIds: [],
+        }),
+        task({
+          id: "reading-lab-transfer",
+          title: "阅读转化",
+          description: "把一段真实材料拆成可复习的词句。",
+          taskType: "practice",
+          estimatedMinutes: 6,
+          href: "/reading",
+          mode: "summary",
+          status: "pending",
+          targetItemIds: [],
+        }),
+        task({
+          id: "listening-lab-shadowing",
+          title: "精听跟读",
+          description: "听一段课程音频，完成听写或跟读自评。",
+          taskType: "practice",
+          estimatedMinutes: 7,
+          href: "/listening",
+          mode: "summary",
+          status: "pending",
+          targetItemIds: [],
+        }),
+        task({
+          id: "output-lab-practice",
+          title: "输出训练",
+          description: "用复述、造句或短写作把输入材料变成自己的表达。",
+          taskType: "practice",
+          estimatedMinutes: 7,
+          href: "/output",
+          mode: "summary",
+          status: "pending",
+          targetItemIds: [],
+        }),
       ],
     };
   }
@@ -48,12 +104,74 @@ export function buildDailyPlan(input: BuildDailyPlanInput, date = new Date().toI
     phase,
     estimatedMinutes: 30,
     tasks: [
-      task({ id: "review-due", title: dueItemIds.length > 0 ? `复习 ${dueItemIds.length} 个到期假名` : "检查今日基础状态", description: dueItemIds.length > 0 ? "先处理到期 SRS 和昨日薄弱内容。" : "今天没有到期项目，先用新内容热身。", taskType: "review", estimatedMinutes: 4, href: "/review", mode: "summary", status: "pending", targetItemIds: dueItemIds }),
-      task({ id: "recognition-drill", title: "认读训练", description: "看到假名，选择正确罗马音。", taskType: "practice", estimatedMinutes: 6, href: "/kana?mode=recognition", mode: "recognition", status: "pending", targetItemIds: focusIds }),
-      task({ id: "listening-drill", title: "听音辨假名", description: "播放读音，选择对应平假名或片假名。", taskType: "practice", estimatedMinutes: 6, href: "/kana?mode=listening", mode: "listening", status: "pending", targetItemIds: focusIds }),
-      task({ id: "kana-pair-drill", title: "平片互认", description: "把平假名和片假名配对。", taskType: "practice", estimatedMinutes: 6, href: "/kana?mode=kana_pair", mode: "kana_pair", status: "pending", targetItemIds: focusIds }),
-      task({ id: "pronunciation-drill", title: "发音跟读", description: "播放标准音、录音回放，并标记是否读稳。", taskType: "practice", estimatedMinutes: 6, href: "/kana?mode=pronunciation", mode: "pronunciation", status: "pending", targetItemIds: focusIds }),
-      task({ id: "daily-quiz", title: "今日小测", description: "混合检查今天的新内容和薄弱项。正确率目标不低于 85%。", taskType: "quiz", estimatedMinutes: 5, href: "/today", mode: "summary", status: "pending", targetItemIds: focusIds }),
+      task({
+        id: "review-due",
+        title: dueItemIds.length > 0 ? `复习 ${dueItemIds.length} 个到期假名` : "检查今日基础状态",
+        description: dueItemIds.length > 0
+          ? "先处理到期 SRS 和昨日薄弱内容。"
+          : "今天没有到期项目，先用新内容热身。",
+        taskType: "review",
+        estimatedMinutes: 4,
+        href: "/review",
+        mode: "summary",
+        status: "pending",
+        targetItemIds: dueItemIds,
+      }),
+      task({
+        id: "recognition-drill",
+        title: "认读训练",
+        description: "看到假名，选择正确罗马音。",
+        taskType: "practice",
+        estimatedMinutes: 6,
+        href: "/kana?mode=recognition",
+        mode: "recognition",
+        status: "pending",
+        targetItemIds: focusIds,
+      }),
+      task({
+        id: "listening-drill",
+        title: "听音辨假名",
+        description: "播放读音，选择对应平假名或片假名。",
+        taskType: "practice",
+        estimatedMinutes: 6,
+        href: "/kana?mode=listening",
+        mode: "listening",
+        status: "pending",
+        targetItemIds: focusIds,
+      }),
+      task({
+        id: "kana-pair-drill",
+        title: "平片互认",
+        description: "把平假名和片假名配对。",
+        taskType: "practice",
+        estimatedMinutes: 6,
+        href: "/kana?mode=kana_pair",
+        mode: "kana_pair",
+        status: "pending",
+        targetItemIds: focusIds,
+      }),
+      task({
+        id: "pronunciation-drill",
+        title: "发音跟读",
+        description: "播放标准音、录音回放，并标记是否读稳。",
+        taskType: "practice",
+        estimatedMinutes: 6,
+        href: "/kana?mode=pronunciation",
+        mode: "pronunciation",
+        status: "pending",
+        targetItemIds: focusIds,
+      }),
+      task({
+        id: "daily-quiz",
+        title: "今日小测",
+        description: "混合检查今天的新内容和薄弱项。正确率目标不低于 85%。",
+        taskType: "quiz",
+        estimatedMinutes: 5,
+        href: "/today",
+        mode: "summary",
+        status: "pending",
+        targetItemIds: focusIds,
+      }),
     ],
   };
 }

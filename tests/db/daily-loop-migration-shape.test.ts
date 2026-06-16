@@ -4,16 +4,10 @@ import { migrations } from "@/lib/db/migrations";
 
 describe("daily loop migration", () => {
   it("registers after the learning core migration", () => {
-    expect(migrations.map((migration) => migration.id)).toEqual([
-      "20260605_learning_core",
-      "20260610_daily_loop",
-      "20260611_n5_curriculum",
-      "20260614-n4-curriculum",
-      "20260614-n3-n1-curriculum",
-      "20260615_placement_and_flexible_path",
-      "20260615_reading_lab",
-      "20260615_listening_lab",
-    ]);
+    const dailyLoopIndex = migrations.findIndex(
+      (migration) => migration.id === "20260610_daily_loop",
+    );
+    expect(migrations[dailyLoopIndex - 1]?.id).toBe("20260605_learning_core");
   });
 
   it("creates the Phase 2 session tables and core uniqueness constraints", () => {
