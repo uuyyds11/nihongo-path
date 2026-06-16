@@ -3,6 +3,7 @@ import { RouteMap } from "@/components/dashboard/route-map";
 import { StatsStrip } from "@/components/dashboard/stats-strip";
 import { TodayCard } from "@/components/dashboard/today-card";
 import { LearningPathBanner } from "@/components/dashboard/learning-path-banner";
+import { ProgressCard } from "@/components/dashboard/progress-card";
 import { StartingPoint } from "@/components/placement/starting-point";
 import { getDashboardData } from "@/lib/app-data";
 
@@ -20,6 +21,7 @@ export default async function HomePage() {
           preference={data.learningPreference}
           pendingCount={data.pendingConfirmationCount}
         />
+        <ProgressCard />
         <StatsStrip
           streak={data.streak}
           completedKanaCount={data.completedKanaCount}

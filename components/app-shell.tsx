@@ -5,6 +5,7 @@ import {
   Headphones,
   LayoutDashboard,
   Library,
+  LineChart,
   MicVocal,
   Repeat,
   Settings,
@@ -14,14 +15,15 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/listening", label: "听力实验室", icon: Headphones },
-  { href: "/output", label: "输出实验室", icon: MicVocal },
   { href: "/", label: "仪表盘", icon: LayoutDashboard },
+  { href: "/progress", label: "成长复盘", icon: LineChart },
   { href: "/today", label: "今日学习", icon: CalendarDays },
   { href: "/kana", label: "五十音", icon: BookOpen },
   { href: "/review", label: "复习", icon: Repeat },
-  { href: "/library", label: "资料库", icon: Library },
   { href: "/reading", label: "阅读实验室", icon: BookOpenText },
+  { href: "/listening", label: "听力实验室", icon: Headphones },
+  { href: "/output", label: "输出实验室", icon: MicVocal },
+  { href: "/library", label: "资料库", icon: Library },
   { href: "/settings/learning-path", label: "学习路线", icon: Settings },
 ];
 
