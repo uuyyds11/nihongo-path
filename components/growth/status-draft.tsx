@@ -7,9 +7,9 @@ export function StatusDraft({ draft }: { draft: string }) {
           每周复盘可以直接从这里开始。
         </h2>
       </div>
-      <p className="rounded-lg border border-stone-200 bg-white p-4 leading-7 text-stone-800">
-        {draft}
-      </p>
+      <div className="rounded-lg border border-stone-200 bg-white p-4">
+        <p className="text-sm leading-7 text-stone-800">{draft}</p>
+      </div>
     </section>
   );
 }

@@ -9,10 +9,10 @@ const statusLabel: Record<GrowthStatus, string> = {
 };
 
 const statusClass: Record<GrowthStatus, string> = {
-  strong: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  steady: "border-stone-300 bg-white text-stone-700",
-  attention: "border-amber-200 bg-amber-50 text-amber-800",
-  empty: "border-stone-200 bg-stone-100 text-stone-500",
+  strong: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  steady: "bg-white text-stone-700 ring-stone-200",
+  attention: "bg-amber-50 text-amber-900 ring-amber-200",
+  empty: "bg-stone-100 text-stone-500 ring-stone-200",
 };
 
 export function SkillBalance({ skills }: { skills: GrowthSkillSummary[] }) {
@@ -24,30 +24,27 @@ export function SkillBalance({ skills }: { skills: GrowthSkillSummary[] }) {
           看看这一周主要练到了哪里。
         </h2>
       </div>
-      <div className="grid gap-3 lg:grid-cols-5">
+      <div className="grid gap-2">
         {skills.map((skill) => (
           <article
             key={skill.skill}
-            className="grid content-between gap-4 rounded-lg border border-stone-300 bg-stone-50 p-4 shadow-sm"
+            className="grid gap-3 rounded-lg border border-stone-300 bg-stone-50 p-4 shadow-sm md:grid-cols-[180px_1fr_auto] md:items-center"
           >
-            <div className="grid gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="font-semibold text-stone-950">{skill.label}</h3>
-                <span
-                  className={`rounded-full border px-2 py-1 text-xs font-semibold ${statusClass[skill.status]}`}
-                >
-                  {statusLabel[skill.status]}
-                </span>
-              </div>
-              <strong className="text-3xl font-semibold tabular-nums text-stone-950">
-                {skill.evidenceCount}
-              </strong>
-              <p className="text-sm leading-6 text-stone-600">{skill.detail}</p>
-              <p className="text-sm leading-6 text-stone-700">{skill.suggestion}</p>
+            <div className="flex items-center gap-3">
+              <strong className="min-w-0 flex-1 text-stone-950">{skill.label}</strong>
+              <span
+                className={`rounded-full px-2 py-1 text-xs font-semibold ring-1 ${statusClass[skill.status]}`}
+              >
+                {statusLabel[skill.status]}
+              </span>
+            </div>
+            <div className="grid gap-1">
+              <p className="text-sm leading-6 text-stone-700">{skill.detail}</p>
+              <p className="text-sm leading-6 text-stone-500">{skill.suggestion}</p>
             </div>
             <Link
               href={skill.href}
-              className="inline-flex min-h-10 w-fit items-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:border-red-300 hover:text-red-800"
+              className="inline-flex min-h-10 w-fit items-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 transition-colors hover:border-red-300 hover:text-red-800"
             >
               去练习
             </Link>

@@ -12,68 +12,104 @@ const stateLabels = {
 };
 
 export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
+  const currentStage =
+    stages.find((stage) => stage.state === "current") ??
+    stages.find((stage) => stage.state === "in_progress") ??
+    stages[0];
+
   return (
     <section className="rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm sm:p-6">
-      <div>
-        <p className="text-sm font-semibold text-red-800">通往 N1</p>
-        <h2 className="mt-2 text-balance text-2xl font-semibold text-stone-950">
-          每一步，都由真实学习记录点亮。
-        </h2>
-      </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {stages.map((stage) => {
-          const content = (
-            <>
-              <div className="flex items-center justify-between gap-3">
-                <strong className="text-base text-stone-950">{stage.title}</strong>
-                {stage.state === "completed" ? <Check className="size-4 text-emerald-700" /> : null}
-                {stage.state === "locked" ? <LockKeyhole className="size-4 text-stone-400" /> : null}
-                {stage.state === "current" ? <Route className="size-4 text-red-800" /> : null}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(360px,1fr)] lg:items-start">
+        <div>
+          <p className="text-sm font-semibold text-red-800">通往 N1</p>
+          <h2 className="mt-2 text-balance text-2xl font-semibold text-stone-950">
+            路线图保留在这里，今天只需要跟着当前阶段走。
+          </h2>
+          {currentStage ? (
+            <div className="mt-5 rounded-lg border border-red-200 bg-white p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-red-800">
+                <Route aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                当前重点
               </div>
-              <span className="mt-2 block text-pretty text-sm leading-5 text-stone-600">
-                {stage.description}
-              </span>
-              <div className="mt-4">
-                <span className="text-xs font-semibold text-stone-500">
-                  {stateLabels[stage.state]}
-                </span>
-                {stage.totalCount !== undefined ? (
-                  <>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200">
-                      <div
-                        className={cn(
-                          "h-full bg-red-700",
-                          stage.state === "completed" && "bg-emerald-700",
-                        )}
-                        style={{ width: `${stage.progressPercent ?? 0}%` }}
-                      />
-                    </div>
-                    <span className="mt-2 block text-xs tabular-nums text-stone-500">
-                      {stage.completedCount}/{stage.totalCount} 项达到熟练
-                    </span>
-                  </>
-                ) : null}
-              </div>
-            </>
-          );
-          const className = cn(
-            "min-h-40 rounded-lg border bg-white p-4 transition-colors",
-            stage.state === "current" && "border-red-700 ring-1 ring-red-700",
-            stage.state === "completed" && "border-emerald-300",
-            stage.state === "locked" && "border-stone-200 bg-stone-100/70",
-            stage.href && "hover:border-red-500",
-          );
+              <h3 className="mt-2 text-xl font-semibold text-stone-950">
+                {currentStage.title}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-stone-600">
+                {currentStage.description}
+              </p>
+              {currentStage.totalCount !== undefined ? (
+                <div className="mt-4">
+                  <div className="h-2 overflow-hidden rounded-full bg-stone-200">
+                    <div
+                      className="h-full rounded-full bg-red-700"
+                      style={{ width: `${currentStage.progressPercent ?? 0}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-sm tabular-nums text-stone-500">
+                    {currentStage.completedCount}/{currentStage.totalCount} 项达到熟练
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
-          return stage.href ? (
-            <Link key={stage.code} href={stage.href} className={className}>
-              {content}
-            </Link>
-          ) : (
-            <article key={stage.code} className={className}>
-              {content}
-            </article>
-          );
-        })}
+        <div className="grid gap-2">
+          {stages.map((stage) => {
+            const content = (
+              <>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={cn(
+                      "grid size-9 shrink-0 place-items-center rounded-lg",
+                      stage.state === "completed" && "bg-emerald-50 text-emerald-700",
+                      stage.state === "current" && "bg-red-700 text-white",
+                      stage.state === "in_progress" && "bg-red-50 text-red-800",
+                      stage.state === "available" && "bg-stone-100 text-stone-700",
+                      stage.state === "locked" && "bg-stone-100 text-stone-400",
+                    )}
+                  >
+                    {stage.state === "completed" ? <Check className="size-4" /> : null}
+                    {stage.state === "locked" ? <LockKeyhole className="size-4" /> : null}
+                    {stage.state !== "completed" && stage.state !== "locked" ? (
+                      <Route className="size-4" />
+                    ) : null}
+                  </span>
+                  <div className="min-w-0">
+                    <strong className="block truncate text-sm text-stone-950">
+                      {stage.title}
+                    </strong>
+                    <span className="mt-0.5 block text-xs text-stone-500">
+                      {stateLabels[stage.state]}
+                    </span>
+                  </div>
+                </div>
+                {stage.totalCount !== undefined ? (
+                  <span className="text-xs tabular-nums text-stone-500">
+                    {stage.completedCount}/{stage.totalCount}
+                  </span>
+                ) : null}
+              </>
+            );
+            const className = cn(
+              "grid min-h-14 grid-cols-[1fr_auto] items-center gap-3 rounded-lg border bg-white px-3 py-2 transition-colors",
+              stage.state === "current" && "border-red-300 ring-1 ring-red-200",
+              stage.state === "completed" && "border-emerald-200",
+              stage.state === "locked" && "border-stone-200 bg-stone-100/70",
+              stage.href && "hover:border-red-300",
+            );
+
+            return stage.href ? (
+              <Link key={stage.code} href={stage.href} className={className}>
+                {content}
+              </Link>
+            ) : (
+              <article key={stage.code} className={className}>
+                {content}
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
