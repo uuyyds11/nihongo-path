@@ -286,6 +286,7 @@ export async function listConfirmationSampleItemIds(
 ): Promise<string[]> {
   if (topicIds.length === 0 || limit <= 0) return [];
   const placeholders = topicIds.map(() => "?").join(", ");
+  const safeLimit = Math.min(50, Math.max(1, Math.trunc(limit)));
   const [rows] = await connection.execute<RowDataPacket[]>(
     `SELECT ki.id
      FROM knowledge_items ki
@@ -298,8 +299,8 @@ export async function listConfirmationSampleItemIds(
        AND ms.knowledgeItemId IS NULL
        AND mem.knowledgeItemId IS NULL
      ORDER BY ki.topicId, ki.difficulty, ki.id
-     LIMIT ?`,
-    [userId, userId, ...topicIds, limit],
+     LIMIT ${safeLimit}`,
+    [userId, userId, ...topicIds],
   );
   return rows.map((row) => String(row.id));
 }
