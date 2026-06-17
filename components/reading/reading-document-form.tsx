@@ -1,7 +1,7 @@
 "use client";
 
 import React, { FormEvent, useState } from "react";
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, Sparkles } from "lucide-react";
 
 const sample = {
   title: "毎日の小さな習慣",
@@ -47,31 +47,77 @@ export function ReadingDocumentForm() {
     <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
       <label className="grid gap-2 text-sm font-semibold text-stone-900" htmlFor="reading-title">
         标题
-        <input id="reading-title" maxLength={120} required value={title} onChange={(event) => setTitle(event.target.value)} className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20" placeholder="例如：今天读到的一篇短文" />
+        <input
+          id="reading-title"
+          maxLength={120}
+          required
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+          placeholder="例如：今天读到的一篇短文"
+        />
       </label>
       <label className="grid gap-2 text-sm font-semibold text-stone-900" htmlFor="reading-body">
         日语正文
-        <textarea id="reading-body" maxLength={20_000} required rows={8} value={body} onChange={(event) => setBody(event.target.value)} className="resize-y rounded-lg border border-stone-300 bg-white px-3 py-3 font-normal leading-7 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20" placeholder="把要阅读的日语文章粘贴到这里" />
+        <textarea
+          id="reading-body"
+          maxLength={20_000}
+          required
+          rows={9}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          className="resize-y rounded-lg border border-stone-300 bg-white px-3 py-3 font-normal leading-7 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+          placeholder="把要阅读的日语文章粘贴到这里"
+        />
         <span className="text-right text-xs font-normal tabular-nums text-stone-500">{body.length}/20000</span>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-2 text-sm font-semibold text-stone-900" htmlFor="reading-level">
           难度
-          <select id="reading-level" value={level} onChange={(event) => setLevel(event.target.value)} className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700">
-            <option value="free">未标注</option><option value="n5">N5</option><option value="n4">N4</option><option value="n3">N3</option><option value="n2">N2</option><option value="n1">N1</option>
+          <select
+            id="reading-level"
+            value={level}
+            onChange={(event) => setLevel(event.target.value)}
+            className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700"
+          >
+            <option value="free">未标注</option>
+            <option value="n5">N5</option>
+            <option value="n4">N4</option>
+            <option value="n3">N3</option>
+            <option value="n2">N2</option>
+            <option value="n1">N1</option>
           </select>
         </label>
         <label className="grid gap-2 text-sm font-semibold text-stone-900" htmlFor="reading-source">
           来源链接（可选）
-          <input id="reading-source" type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700" placeholder="https://..." />
+          <input
+            id="reading-source"
+            type="url"
+            value={sourceUrl}
+            onChange={(event) => setSourceUrl(event.target.value)}
+            className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700"
+            placeholder="https://..."
+          />
         </label>
       </div>
       {error ? <p className="text-pretty text-sm text-red-700" role="alert">{error}</p> : null}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={submitting} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60">
-          <FilePlus2 className="size-4" aria-hidden="true" />{submitting ? "正在导入..." : "导入文章"}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
+        >
+          <FilePlus2 className="size-4" aria-hidden="true" />
+          {submitting ? "正在导入..." : "导入文章"}
         </button>
-        <button type="button" onClick={useSample} className="min-h-11 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-500">使用示例文章</button>
+        <button
+          type="button"
+          onClick={useSample}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-500"
+        >
+          <Sparkles className="size-4" aria-hidden="true" />
+          使用示例文章
+        </button>
       </div>
     </form>
   );

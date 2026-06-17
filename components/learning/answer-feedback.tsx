@@ -7,46 +7,47 @@ export function AnswerFeedback({ feedback }: { feedback: AnswerFeedbackRecord })
 
   if (feedback.kind === "correct") {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center text-center">
-        <CheckCircle2 aria-hidden="true" className="size-10 text-green-700" strokeWidth={1.8} />
+      <div className="grid min-h-64 content-center rounded-lg border border-green-200 bg-green-50 p-5 text-center">
+        <CheckCircle2 aria-hidden="true" className="mx-auto size-11 text-green-700" strokeWidth={1.8} />
         <h2 className="mt-4 text-balance text-2xl font-semibold text-stone-950">
-          {isPronunciationAssessment ? "已完成跟读" : "回答正确"}
+          {isPronunciationAssessment ? "这次跟读稳定" : "答对了，继续保持"}
         </h2>
-        <p className="mt-2 text-pretty text-stone-600">
-          {isPronunciationAssessment ? (
-            "这次读音已标记为比较稳定。"
-          ) : (
-            <>
-              正确答案：<strong className="font-semibold text-stone-950">{acceptedAnswer}</strong>
-            </>
-          )}
+        <p className="mx-auto mt-2 max-w-lg text-pretty leading-7 text-stone-700">
+          {isPronunciationAssessment
+            ? "这次读音已经标记为稳定，后面会继续穿插听辨和跟读。"
+            : "你的记忆正在变稳，下一题会继续按路线推进。"}
         </p>
+        {!isPronunciationAssessment ? (
+          <p className="mx-auto mt-4 w-fit rounded-lg bg-white px-4 py-2 text-sm text-stone-700">
+            正确答案：<strong className="font-semibold text-stone-950">{acceptedAnswer}</strong>
+          </p>
+        ) : null}
       </div>
     );
   }
 
   return (
-    <div className="grid min-h-64 content-center gap-5">
+    <div className="grid min-h-64 content-center gap-5 rounded-lg border border-amber-200 bg-amber-50 p-5">
       <div className="flex items-start gap-3">
-        <XCircle aria-hidden="true" className="mt-0.5 size-8 shrink-0 text-red-800" strokeWidth={1.8} />
+        <XCircle aria-hidden="true" className="mt-0.5 size-8 shrink-0 text-amber-800" strokeWidth={1.8} />
         <div>
           <h2 className="text-balance text-2xl font-semibold text-stone-950">
-            {isPronunciationAssessment ? "已加入后续跟读" : "这次还没答对"}
+            {isPronunciationAssessment ? "已加入后续跟读" : "这次还没答对，先看答案"}
           </h2>
           <p className="mt-2 text-pretty leading-7 text-stone-600">
             {isPronunciationAssessment ? (
-              "先继续今天的学习，这个场景稍后会再次出现。"
+              "先继续今天的学习，这个读音稍后会再次出现。"
             ) : (
               <>
-                正确答案是 <strong className="font-semibold text-stone-950">{acceptedAnswer}</strong>。
-                先看清它的写法，再继续下一题。
+                标准答案是 <strong className="font-semibold text-stone-950">{acceptedAnswer}</strong>。
+                先把读音和写法对上，再继续下一题。
               </>
             )}
           </p>
         </div>
       </div>
       {feedback.willRetry ? (
-        <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-4 py-3 text-pretty text-sm font-medium text-amber-950">
+        <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-white px-4 py-3 text-pretty text-sm font-medium text-amber-950">
           <RotateCcw aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.8} />
           这个内容已经排入后面的练习，会换一种题型再出现。
         </p>

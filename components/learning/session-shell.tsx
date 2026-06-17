@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
 import { AnswerFeedback } from "@/components/learning/answer-feedback";
 import { SessionQuestionCard } from "@/components/learning/session-question-card";
 import { SessionSummary } from "@/components/learning/session-summary";
@@ -35,6 +35,15 @@ const segmentLabels: Record<SessionTaskRecord["segment"], string> = {
   summary: "学习总结",
 };
 
+const segmentDescriptions: Record<SessionTaskRecord["segment"], string> = {
+  warmup: "先把快忘的内容重新唤醒。",
+  confirmation: "确认基础读音和假名是否稳定。",
+  lesson: "推进今天的新知识。",
+  reinforcement: "把刚学内容换题型再巩固。",
+  retry: "针对刚才不稳的地方再练一次。",
+  summary: "整理今天的结果。",
+};
+
 export function SessionShell({
   session,
   task,
@@ -55,7 +64,7 @@ export function SessionShell({
 
   if (!session && error) {
     return (
-      <section className="grid min-h-80 place-items-center rounded-lg border border-stone-300 bg-stone-50 p-6 text-center">
+      <section className="grid min-h-80 place-items-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
         <div className="max-w-md">
           <AlertCircle aria-hidden="true" className="mx-auto size-8 text-red-800" strokeWidth={1.8} />
           <h2 className="mt-3 text-balance text-xl font-semibold text-stone-950">暂时无法开始学习</h2>
@@ -77,23 +86,37 @@ export function SessionShell({
     return <SessionSummary summary={summary} targetMinutes={session?.targetMinutes ?? 15} />;
   }
 
+  const currentStep = Math.min(completedCount + (feedback ? 0 : 1), totalCount || 1);
+  const progress = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
   return (
-    <section className="overflow-hidden rounded-lg border border-stone-300 bg-stone-50">
-      <header className="border-b border-stone-200 px-5 py-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="overflow-hidden rounded-lg border border-stone-300 bg-white shadow-sm">
+      <header className="border-b border-stone-200 bg-stone-50 px-5 py-5 sm:px-6">
+        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
           <div>
-            <p className="text-sm font-semibold text-red-800">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-red-800">
+              <span className="grid size-5 place-items-center rounded-full bg-red-100 text-[11px] tabular-nums text-red-900">
+                {currentStep}
+              </span>
               {task ? segmentLabels[task.segment] : "今日学习"}
             </p>
-            <p className="mt-1 text-sm text-stone-600">
-              {session?.targetMinutes ?? 15} 分钟计划
+            <h2 className="mt-2 text-balance text-2xl font-semibold text-stone-950">
+              {task ? segmentDescriptions[task.segment] : "正在整理今日学习内容"}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-stone-600">
+              当前计划 {session?.targetMinutes ?? 15} 分钟。答完这题后，系统会按表现决定下一步。
             </p>
           </div>
-          <div className="text-right">
-            <p className="text-sm font-semibold tabular-nums text-stone-950">
-              {Math.min(completedCount + 1, totalCount)} / {totalCount}
+          <div className="rounded-lg border border-stone-300 bg-white px-4 py-3 lg:min-w-44">
+            <p className="text-xs font-semibold uppercase text-stone-500">当前进度</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-stone-950">
+              {completedCount}
+              <span className="text-base font-medium text-stone-500"> / {totalCount}</span>
             </p>
-            <p className="mt-1 text-sm text-stone-600">当前进度</p>
+            <p className="mt-1 flex items-center gap-1 text-sm text-stone-600">
+              <CheckCircle2 aria-hidden="true" className="size-4 text-green-700" strokeWidth={1.8} />
+              已完成题目
+            </p>
           </div>
         </div>
         <div
@@ -106,9 +129,7 @@ export function SessionShell({
         >
           <div
             className="h-full rounded-full bg-red-700"
-            style={{
-              width: `${totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0}%`,
-            }}
+            style={{ width: `${progress}%` }}
           />
         </div>
       </header>
@@ -141,7 +162,7 @@ export function SessionShell({
             {error ? <InlineError message={error} /> : null}
           </div>
         ) : (
-          <div className="grid min-h-64 place-items-center text-center">
+          <div className="grid min-h-64 place-items-center rounded-lg bg-stone-50 text-center">
             <p className="text-sm text-stone-600">正在整理今天的学习总结...</p>
           </div>
         )}
@@ -162,10 +183,10 @@ function InlineError({ message }: { message: string }) {
 function SessionSkeleton() {
   return (
     <section
-      className="overflow-hidden rounded-lg border border-stone-300 bg-stone-50"
+      className="overflow-hidden rounded-lg border border-stone-300 bg-white"
       aria-label="正在加载今日学习"
     >
-      <div className="border-b border-stone-200 px-5 py-5 sm:px-6">
+      <div className="border-b border-stone-200 bg-stone-50 px-5 py-5 sm:px-6">
         <div className="h-4 w-24 rounded bg-stone-200" />
         <div className="mt-3 h-2 w-full rounded-full bg-stone-200" />
       </div>

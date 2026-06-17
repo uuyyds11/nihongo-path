@@ -1,4 +1,4 @@
-import { CheckCircle2, RotateCcw, Target } from "lucide-react";
+import { ArrowRight, CheckCircle2, RotateCcw, Target } from "lucide-react";
 import Link from "next/link";
 import type { DailyGoalMinutes, SessionSummaryRecord } from "@/lib/learning/core-types";
 
@@ -15,10 +15,12 @@ export function SessionSummary({
       : 0;
 
   return (
-    <section className="overflow-hidden rounded-lg border border-stone-300 bg-stone-50">
-      <div className="border-b border-stone-200 px-5 py-6 sm:px-6">
+    <section className="overflow-hidden rounded-lg border border-stone-300 bg-white shadow-sm">
+      <div className="border-b border-stone-200 bg-green-50 px-5 py-6 sm:px-6">
         <CheckCircle2 aria-hidden="true" className="size-10 text-green-700" strokeWidth={1.8} />
-        <h2 className="mt-4 text-balance text-3xl font-semibold text-stone-950">今天的学习完成了</h2>
+        <h2 className="mt-4 text-balance text-3xl font-semibold text-stone-950">
+          今天这轮完成了
+        </h2>
         <p className="mt-2 max-w-[62ch] text-pretty leading-7 text-stone-600">
           {summary.nextAction}
         </p>
@@ -32,9 +34,10 @@ export function SessionSummary({
       <div className="flex flex-wrap gap-3 border-t border-stone-200 px-5 py-5 sm:px-6">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
         >
           返回仪表盘
+          <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />
         </Link>
         <Link
           href="/review"
