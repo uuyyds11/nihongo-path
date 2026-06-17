@@ -62,25 +62,25 @@ export function SessionQuestionCard({
   return (
     <form className="grid gap-6" onSubmit={(event) => void submit(event)}>
       <div>
-        <p className="text-sm font-semibold text-stone-600">
+        <p className="text-sm font-semibold text-[#66716a]">
           {task.questionType ? questionTypeLabels[task.questionType] : "回答问题"}
         </p>
-        <h2 className="mt-3 text-balance text-2xl font-semibold leading-snug text-stone-950 sm:text-3xl">
+        <h2 className="mt-3 text-balance text-2xl font-semibold leading-snug text-[#1d2420] sm:text-3xl">
           {prompt.instruction}
         </h2>
       </div>
 
-      <div className="grid min-h-44 place-items-center rounded-lg bg-white px-5 py-8 text-center shadow-sm">
-        <strong className="break-words text-6xl font-semibold leading-none text-stone-950 sm:text-7xl">
+      <div className="grid min-h-52 place-items-center rounded-xl border border-[#e3e7df] bg-white px-5 py-10 text-center shadow-sm">
+        <strong className="break-words text-6xl font-semibold leading-none text-[#1d2420] sm:text-7xl">
           {prompt.display}
         </strong>
         {prompt.supporting ? (
-          <span className="mt-3 block text-pretty text-sm text-stone-600">{prompt.supporting}</span>
+          <span className="mt-3 block text-pretty text-sm text-[#66716a]">{prompt.supporting}</span>
         ) : null}
       </div>
 
       <div className="grid gap-2">
-        <label htmlFor={`answer-${task.id}`} className="text-sm font-semibold text-stone-950">
+        <label htmlFor={`answer-${task.id}`} className="text-sm font-semibold text-[#1d2420]">
           你的答案
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -90,19 +90,19 @@ export function SessionQuestionCard({
             autoComplete="off"
             disabled={disabled}
             value={answer}
-            className="min-h-12 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-4 text-base text-stone-950 outline-none placeholder:text-stone-500 focus:border-red-700 focus:ring-2 focus:ring-red-700/20 disabled:cursor-not-allowed disabled:bg-stone-100"
+            className="min-h-12 min-w-0 flex-1 rounded-lg border border-[#cfd7ce] bg-white px-4 text-base text-[#1d2420] outline-none placeholder:text-[#8a928c] focus:border-[#243d66] focus:ring-2 focus:ring-[#243d66]/15 disabled:cursor-not-allowed disabled:bg-[#f1f3ef]"
             placeholder="在这里输入答案"
             onChange={(event) => setAnswer(event.target.value)}
           />
           <button
             type="submit"
             disabled={disabled || answer.trim().length === 0}
-            className="min-h-12 rounded-lg bg-red-700 px-6 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-12 rounded-lg bg-[#243d66] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1b3154] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#243d66] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {disabled ? "正在检查..." : "提交答案"}
           </button>
         </div>
-        <p className="text-pretty text-sm text-stone-600">按 Enter 也可以提交。</p>
+        <p className="text-pretty text-sm text-[#66716a]">按 Enter 也可以提交。</p>
       </div>
     </form>
   );

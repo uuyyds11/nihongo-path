@@ -45,23 +45,23 @@ export function DailyGoalControl({
 
   return (
     <section
-      className="flex flex-col gap-3 border-y border-stone-300 py-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-lg border border-[#d8ddd4] bg-[#fbfcf8] p-4 shadow-[0_1px_2px_rgb(29_36_32_/_0.05)] sm:flex-row sm:items-center sm:justify-between"
       aria-labelledby="daily-goal-title"
     >
       <div className="flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-lg bg-stone-200 text-stone-700">
+        <span className="grid size-9 place-items-center rounded-lg bg-[#eef3fb] text-[#243d66]">
           <Clock3 aria-hidden="true" className="size-4" strokeWidth={1.8} />
         </span>
         <div>
-          <h2 id="daily-goal-title" className="text-balance text-sm font-semibold text-stone-950">
+          <h2 id="daily-goal-title" className="text-balance text-sm font-semibold text-[#1d2420]">
             每日学习目标
           </h2>
-          <p className="text-pretty text-sm text-stone-600">
+          <p className="text-pretty text-sm text-[#66716a]">
             新目标会用于之后创建的学习安排。
           </p>
         </div>
       </div>
-      <div className="inline-grid grid-cols-3 rounded-lg border border-stone-300 bg-stone-50 p-1">
+      <div className="inline-grid grid-cols-3 rounded-lg border border-[#d8ddd4] bg-[#eef0eb] p-1">
         {minuteOptions.map((minutes) => (
           <button
             key={minutes}
@@ -69,10 +69,10 @@ export function DailyGoalControl({
             disabled={disabled || isSaving}
             aria-pressed={selected === minutes}
             className={cn(
-              "min-h-9 rounded-md px-4 text-sm font-semibold tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60",
+              "min-h-9 rounded-md px-4 text-sm font-semibold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#243d66] disabled:cursor-not-allowed disabled:opacity-60",
               selected === minutes
-                ? "bg-red-700 text-white"
-                : "text-stone-600 hover:bg-white hover:text-stone-950",
+                ? "bg-white text-[#1d2420] shadow-sm"
+                : "text-[#66716a] hover:bg-white/70 hover:text-[#1d2420]",
             )}
             onClick={() => void selectGoal(minutes)}
           >
