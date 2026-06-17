@@ -14,20 +14,24 @@ export default async function HomePage() {
 
   return (
     <AppShell>
-      <main className="grid gap-5">
+      <main className="grid gap-6 overflow-x-hidden">
         {!data.learningPreference ? <StartingPoint /> : null}
         <TodayCard tasks={data.plan.tasks} />
-        <LearningPathBanner
-          preference={data.learningPreference}
-          pendingCount={data.pendingConfirmationCount}
-        />
-        <ProgressCard />
-        <StatsStrip
-          streak={data.streak}
-          completedKanaCount={data.completedKanaCount}
-          totalKanaCount={data.totalKanaCount}
-          dueReviewCount={data.dueReviewCount}
-        />
+        <section className="grid gap-4 xl:grid-cols-[minmax(0,0.86fr)_minmax(360px,0.64fr)]">
+          <div className="grid gap-4">
+            <StatsStrip
+              streak={data.streak}
+              completedKanaCount={data.completedKanaCount}
+              totalKanaCount={data.totalKanaCount}
+              dueReviewCount={data.dueReviewCount}
+            />
+            <LearningPathBanner
+              preference={data.learningPreference}
+              pendingCount={data.pendingConfirmationCount}
+            />
+          </div>
+          <ProgressCard />
+        </section>
         <RouteMap stages={data.route} />
       </main>
     </AppShell>

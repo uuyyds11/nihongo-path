@@ -18,7 +18,8 @@ export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
     stages[0];
 
   return (
-    <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white/80 p-5 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur sm:p-7">
+    <section className="overflow-hidden rounded-[36px] bg-black/5 p-1.5 shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
+      <div className="rounded-[30px] bg-white p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] sm:p-7">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(380px,1fr)] lg:items-start">
         <div>
           <p className="text-sm font-semibold text-red-700">通往 N1</p>
@@ -30,7 +31,8 @@ export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
           </p>
 
           {currentStage ? (
-            <div className="mt-7 rounded-[24px] bg-stone-50 p-5 ring-1 ring-black/5">
+            <div className="mt-7 rounded-[26px] bg-stone-100/80 p-1.5">
+              <div className="rounded-[20px] bg-white p-5 ring-1 ring-black/5">
               <div className="flex items-center gap-2 text-sm font-semibold text-red-700">
                 <Route aria-hidden="true" className="size-4" strokeWidth={1.8} />
                 当前重点
@@ -54,11 +56,12 @@ export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
                   </p>
                 </div>
               ) : null}
+              </div>
             </div>
           ) : null}
         </div>
 
-        <div className="rounded-[28px] bg-stone-100/80 p-2 ring-1 ring-black/5">
+        <div className="rounded-[30px] bg-stone-100 p-2 ring-1 ring-black/5">
           <div className="grid gap-2">
             {stages.map((stage) => {
               const content = (
@@ -97,8 +100,8 @@ export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
                 </>
               );
               const className = cn(
-                "grid min-h-16 grid-cols-[1fr_auto] items-center gap-3 rounded-[22px] bg-white px-4 py-3 transition duration-200",
-                "ring-1 ring-black/5 hover:bg-white hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]",
+                "grid min-h-16 grid-cols-[1fr_auto] items-center gap-3 rounded-[22px] bg-white px-4 py-3 transition duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]",
+                "ring-1 ring-black/5 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)]",
                 stage.state === "current" && "ring-2 ring-red-200",
                 stage.state === "locked" && "bg-white/55",
                 stage.href && "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600",
@@ -116,6 +119,7 @@ export function RouteMap({ stages }: { stages: DashboardRouteStage[] }) {
             })}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

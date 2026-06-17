@@ -45,40 +45,42 @@ export function AppShell({
   className?: string;
 }) {
   return (
-    <div className="min-h-dvh bg-stone-100 text-stone-950">
-      <div className="mx-auto grid min-h-dvh max-w-[1440px] grid-cols-1 lg:grid-cols-[256px_minmax(0,1fr)]">
-        <aside className="border-b border-stone-300/80 bg-stone-50/95 px-4 py-4 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
-          <Link className="flex items-center gap-3 text-pretty font-semibold" href="/">
-            <span className="grid size-10 place-items-center rounded-lg bg-red-700 text-lg font-bold text-white shadow-sm">
-              日
-            </span>
-            <span className="leading-tight">
-              <span className="block">Nihongo Path</span>
-              <span className="block text-xs font-medium text-stone-500">每日学习工作台</span>
-            </span>
-          </Link>
-          <nav
-            className="mt-4 flex gap-4 overflow-x-auto pb-1 lg:mt-8 lg:grid lg:gap-6 lg:overflow-visible lg:pb-0"
-            aria-label="主导航"
-          >
-            {navGroups.map((group) => (
-              <div key={group.label} className="grid min-w-max gap-2 lg:min-w-0">
-                <p className="px-3 text-xs font-semibold text-stone-500">{group.label}</p>
-                <div className="flex gap-1 lg:grid lg:gap-1">
-                  {group.items.map((item) => (
-                    <AppNavLink
-                      key={item.href}
-                      href={item.href}
-                      label={item.label}
-                      iconName={item.iconName}
-                    />
-                  ))}
+    <div className="min-h-dvh bg-[#f7f7f8] text-stone-950">
+      <div className="mx-auto grid min-h-dvh max-w-[1520px] grid-cols-1 lg:grid-cols-[292px_minmax(0,1fr)]">
+        <aside className="border-b border-black/5 bg-white/90 px-4 py-4 lg:border-b-0 lg:border-r lg:px-6 lg:py-7">
+          <div className="lg:sticky lg:top-7">
+            <Link className="group flex items-center gap-3 text-pretty font-semibold" href="/">
+              <span className="grid size-12 place-items-center rounded-[18px] bg-red-600 text-xl font-bold text-white shadow-[0_14px_32px_rgba(220,38,38,0.25)] transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03]">
+                日
+              </span>
+              <span className="leading-tight">
+                <span className="block text-lg tracking-tight">Nihongo Path</span>
+                <span className="block text-xs font-medium text-stone-500">每日学习工作台</span>
+              </span>
+            </Link>
+            <nav
+              className="mt-5 flex gap-4 overflow-x-auto pb-1 lg:mt-9 lg:grid lg:gap-7 lg:overflow-visible lg:pb-0"
+              aria-label="主导航"
+            >
+              {navGroups.map((group) => (
+                <div key={group.label} className="grid min-w-max gap-2 lg:min-w-0">
+                  <p className="px-3 text-[11px] font-semibold tracking-wide text-stone-400">{group.label}</p>
+                  <div className="flex gap-1 lg:grid lg:gap-1.5">
+                    {group.items.map((item) => (
+                      <AppNavLink
+                        key={item.href}
+                        href={item.href}
+                        label={item.label}
+                        iconName={item.iconName}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </nav>
+              ))}
+            </nav>
+          </div>
         </aside>
-        <div className={cn("min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8", className)}>
+        <div className={cn("min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8 xl:px-10", className)}>
           {children}
         </div>
       </div>

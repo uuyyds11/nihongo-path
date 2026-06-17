@@ -21,27 +21,31 @@ export function LearningPathBanner({
   if (!preference) return null;
 
   return (
-    <section className="flex flex-col gap-4 border-y border-stone-300 bg-stone-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3">
-        <Route aria-hidden="true" className="mt-0.5 size-5 text-red-800" />
-        <div>
-          <p className="text-sm font-semibold text-stone-950">
-            当前学习 {labels[preference.currentLevel]}
-          </p>
-          <p className="mt-1 text-pretty text-sm text-stone-600">
-            {pendingCount > 0
-              ? `${pendingCount} 个较早主题会通过少量抽查逐步确认。`
-              : "当前没有待确认的基础主题。"}
-          </p>
+    <section className="rounded-[26px] bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.045)] ring-1 ring-black/5 sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-stone-950 text-white">
+            <Route aria-hidden="true" className="size-4" strokeWidth={1.8} />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-stone-950">
+              当前学习 {labels[preference.currentLevel]}
+            </p>
+            <p className="mt-1 text-pretty text-sm leading-6 text-stone-600">
+              {pendingCount > 0
+                ? `${pendingCount} 个较早主题会通过少量抽查逐步确认。`
+                : "当前没有待确认的基础主题。"}
+            </p>
+          </div>
         </div>
+        <Link
+          href="/settings/learning-path"
+          className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full px-3 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+        >
+          调整路线
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
       </div>
-      <Link
-        href="/settings/learning-path"
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-red-800"
-      >
-        调整路线
-        <ArrowRight aria-hidden="true" className="size-4" />
-      </Link>
     </section>
   );
 }
