@@ -1,18 +1,13 @@
-import React, { type ComponentType, type HTMLAttributes, type ReactNode } from "react";
+import React, { type HTMLAttributes, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-type PremiumIcon = ComponentType<{
-  "aria-hidden"?: boolean;
-  className?: string;
-  strokeWidth?: number;
-}>;
 
 interface PremiumPageHeroProps {
   eyebrow: string;
   title: string;
   description: string;
   aside?: ReactNode;
-  icon?: PremiumIcon;
+  icon?: LucideIcon;
   compact?: boolean;
 }
 

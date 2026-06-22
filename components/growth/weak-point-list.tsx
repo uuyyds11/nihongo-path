@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { GrowthWeakPoint } from "@/lib/growth/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 const severityClass: Record<GrowthWeakPoint["severity"], string> = {
   high: "bg-red-700 text-white",
@@ -15,7 +16,8 @@ const severityLabel: Record<GrowthWeakPoint["severity"], string> = {
 
 export function WeakPointList({ weakPoints }: { weakPoints: GrowthWeakPoint[] }) {
   return (
-    <section className="grid gap-3">
+    <PremiumSurface>
+      <div className="grid gap-4">
       <div>
         <p className="text-sm font-semibold text-red-800">薄弱点</p>
         <h2 className="mt-1 text-2xl font-semibold text-stone-950">
@@ -23,7 +25,7 @@ export function WeakPointList({ weakPoints }: { weakPoints: GrowthWeakPoint[] })
         </h2>
       </div>
       {weakPoints.length === 0 ? (
-        <div className="rounded-lg border border-stone-300 bg-stone-50 p-5 text-stone-700 shadow-sm">
+        <div className="rounded-[22px] bg-stone-50 p-5 text-stone-700 ring-1 ring-black/5">
           暂时没有明显薄弱点，今天可以按计划继续推进新内容。
         </div>
       ) : (
@@ -31,7 +33,7 @@ export function WeakPointList({ weakPoints }: { weakPoints: GrowthWeakPoint[] })
           {weakPoints.map((point) => (
             <article
               key={point.id}
-              className="grid gap-3 rounded-lg border border-stone-300 bg-stone-50 p-4 shadow-sm"
+              className="grid gap-3 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5"
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-semibold text-stone-950">{point.label}</h3>
@@ -44,7 +46,7 @@ export function WeakPointList({ weakPoints }: { weakPoints: GrowthWeakPoint[] })
               <p className="text-sm leading-6 text-stone-600">{point.reason}</p>
               <Link
                 href={point.href}
-                className="inline-flex min-h-10 w-fit items-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:border-red-300 hover:text-red-800"
+                className="inline-flex min-h-10 w-fit items-center rounded-full bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 transition hover:bg-stone-100 hover:text-red-800"
               >
                 去处理
               </Link>
@@ -52,6 +54,7 @@ export function WeakPointList({ weakPoints }: { weakPoints: GrowthWeakPoint[] })
           ))}
         </div>
       )}
-    </section>
+      </div>
+    </PremiumSurface>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { GrowthSkillSummary, GrowthStatus } from "@/lib/growth/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 const statusLabel: Record<GrowthStatus, string> = {
   strong: "强",
@@ -17,7 +18,8 @@ const statusClass: Record<GrowthStatus, string> = {
 
 export function SkillBalance({ skills }: { skills: GrowthSkillSummary[] }) {
   return (
-    <section className="grid gap-3">
+    <PremiumSurface>
+      <div className="grid gap-4">
       <div>
         <p className="text-sm font-semibold text-red-800">能力平衡</p>
         <h2 className="mt-1 text-2xl font-semibold text-stone-950">
@@ -28,7 +30,7 @@ export function SkillBalance({ skills }: { skills: GrowthSkillSummary[] }) {
         {skills.map((skill) => (
           <article
             key={skill.skill}
-            className="grid gap-3 rounded-lg border border-stone-300 bg-stone-50 p-4 shadow-sm md:grid-cols-[180px_1fr_auto] md:items-center"
+            className="grid gap-3 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5 transition hover:bg-white hover:shadow-[0_12px_30px_rgba(15,23,42,0.06)] md:grid-cols-[180px_1fr_auto] md:items-center"
           >
             <div className="flex items-center gap-3">
               <strong className="min-w-0 flex-1 text-stone-950">{skill.label}</strong>
@@ -44,13 +46,14 @@ export function SkillBalance({ skills }: { skills: GrowthSkillSummary[] }) {
             </div>
             <Link
               href={skill.href}
-              className="inline-flex min-h-10 w-fit items-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 transition-colors hover:border-red-300 hover:text-red-800"
+              className="inline-flex min-h-10 w-fit items-center rounded-full bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 transition hover:bg-stone-100 hover:text-red-800"
             >
               去练习
             </Link>
           </article>
         ))}
       </div>
-    </section>
+      </div>
+    </PremiumSurface>
   );
 }

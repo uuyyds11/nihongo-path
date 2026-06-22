@@ -1,4 +1,5 @@
 import type { GrowthDayActivity, GrowthSkill } from "@/lib/growth/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 const skillShortLabel: Record<GrowthSkill, string> = {
   review: "复",
@@ -10,7 +11,8 @@ const skillShortLabel: Record<GrowthSkill, string> = {
 
 export function ActivityTimeline({ activity }: { activity: GrowthDayActivity[] }) {
   return (
-    <section className="grid gap-3">
+    <PremiumSurface>
+      <div className="grid gap-4">
       <div>
         <p className="text-sm font-semibold text-red-800">七日活动</p>
         <h2 className="mt-1 text-2xl font-semibold text-stone-950">
@@ -21,7 +23,7 @@ export function ActivityTimeline({ activity }: { activity: GrowthDayActivity[] }
         {activity.map((day) => (
           <article
             key={day.date}
-            className="grid min-h-32 gap-3 rounded-lg border border-stone-300 bg-stone-50 p-3 shadow-sm"
+            className="grid min-h-32 gap-3 rounded-[20px] bg-stone-50 p-3 ring-1 ring-black/5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold tabular-nums text-stone-950">
@@ -43,7 +45,7 @@ export function ActivityTimeline({ activity }: { activity: GrowthDayActivity[] }
                 day.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="grid size-7 place-items-center rounded-full border border-stone-300 bg-white text-xs font-semibold text-stone-800"
+                    className="grid size-7 place-items-center rounded-full bg-white text-xs font-semibold text-stone-800 ring-1 ring-black/5"
                   >
                     {skillShortLabel[skill]}
                   </span>
@@ -56,6 +58,7 @@ export function ActivityTimeline({ activity }: { activity: GrowthDayActivity[] }
           </article>
         ))}
       </div>
-    </section>
+      </div>
+    </PremiumSurface>
   );
 }

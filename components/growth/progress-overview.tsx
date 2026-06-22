@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { GrowthReport } from "@/lib/growth/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 export function ProgressOverview({ report }: { report: GrowthReport }) {
   const stats = [
@@ -12,7 +13,7 @@ export function ProgressOverview({ report }: { report: GrowthReport }) {
   const supportingActions = report.nextActions.slice(1);
 
   return (
-    <section className="rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm sm:p-6">
+    <PremiumSurface>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(320px,0.55fr)] lg:items-start">
         <div>
           <p className="text-sm font-semibold text-red-800">本周结论</p>
@@ -27,7 +28,7 @@ export function ProgressOverview({ report }: { report: GrowthReport }) {
             {primaryAction ? (
               <Link
                 href={primaryAction.href}
-                className="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                className="inline-flex min-h-11 items-center rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
               >
                 {primaryAction.label}
               </Link>
@@ -36,7 +37,7 @@ export function ProgressOverview({ report }: { report: GrowthReport }) {
               <Link
                 key={action.id}
                 href={action.href}
-                className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 transition-colors hover:border-red-300 hover:text-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                className="inline-flex min-h-11 items-center rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 transition hover:bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
               >
                 {action.label}
               </Link>
@@ -44,11 +45,11 @@ export function ProgressOverview({ report }: { report: GrowthReport }) {
           </div>
         </div>
 
-        <div className="grid gap-2 rounded-lg border border-stone-200 bg-white p-4">
+        <div className="grid gap-1 rounded-[24px] bg-stone-100 p-1.5 ring-1 ring-black/5">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="flex items-center justify-between gap-3 border-b border-stone-100 py-2 last:border-b-0"
+              className="flex items-center justify-between gap-3 rounded-[18px] bg-white px-4 py-3"
             >
               <span className="text-sm text-stone-600">{stat.label}</span>
               <strong className="text-xl font-semibold tabular-nums text-stone-950">
@@ -58,6 +59,6 @@ export function ProgressOverview({ report }: { report: GrowthReport }) {
           ))}
         </div>
       </div>
-    </section>
+    </PremiumSurface>
   );
 }
