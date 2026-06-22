@@ -9,6 +9,7 @@ import type {
   OutputTaskType,
 } from "@/lib/output/types";
 import { cn } from "@/lib/utils";
+import { PremiumMetric, PremiumPageHero, PremiumSurface } from "@/components/ui/premium-page";
 
 const filters: Array<{ value: "all" | OutputLevel; label: string }> = [
   { value: "all", label: "全部" },
@@ -38,25 +39,11 @@ export function OutputLibrary({ tasks }: { tasks: OutputTaskSummary[] }) {
     tasks[0];
 
   return (
-    <main className="grid max-w-6xl gap-6">
-      <header className="grid gap-5 border-b border-stone-300 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.35fr)] lg:items-end">
-        <div>
-          <p className="text-sm font-semibold text-red-800">输出实验室</p>
-          <h1 className="mt-2 max-w-3xl text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
-            把看懂和听懂，变成自己说得出来、写得出来。
-          </h1>
-          <p className="mt-3 max-w-[65ch] text-pretty leading-7 text-stone-600">
-            每个任务都给出场景、关键词和范例。先说短句，再慢慢组织完整表达。
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-2 rounded-lg border border-stone-300 bg-stone-50 p-3">
-          <Metric label="输出任务" value={tasks.length} />
-          <Metric label="已开始" value={practicedCount} />
-        </div>
-      </header>
+    <main className="grid max-w-6xl gap-6 overflow-x-hidden">
+      <PremiumPageHero eyebrow="输出实验室" title="把看懂和听懂，变成自己说得出来、写得出来。" description="每个任务都给出场景、关键词和范例。先说短句，再慢慢组织完整表达。" icon={Mic} aside={<div className="grid grid-cols-2 gap-2"><PremiumMetric label="输出任务" value={tasks.length} /><PremiumMetric label="已开始" value={practicedCount} /></div>} />
 
       {recommended ? (
-        <section className="rounded-lg border border-red-200 bg-red-50 p-4">
+        <section className="rounded-[28px] bg-red-50/80 p-5 ring-1 ring-red-900/10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-red-800">推荐继续练</p>
@@ -69,7 +56,7 @@ export function OutputLibrary({ tasks }: { tasks: OutputTaskSummary[] }) {
             </div>
             <Link
               href={`/output/${recommended.id}`}
-              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-800"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98]"
             >
               去输出
               {recommended.taskType === "retell" ? (
@@ -82,9 +69,9 @@ export function OutputLibrary({ tasks }: { tasks: OutputTaskSummary[] }) {
         </section>
       ) : null}
 
-      <div className="flex flex-col gap-3 rounded-lg border border-stone-300 bg-stone-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-[26px] bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.055)] ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between">
         <span className="px-1 text-sm font-semibold text-stone-700">按等级筛选</span>
-        <div className="flex gap-1 overflow-x-auto" aria-label="按等级筛选">
+        <div className="flex gap-1 overflow-x-auto rounded-full bg-stone-100 p-1.5" aria-label="按等级筛选">
           {filters.map((filter) => (
             <button
               key={filter.value}
@@ -92,9 +79,9 @@ export function OutputLibrary({ tasks }: { tasks: OutputTaskSummary[] }) {
               aria-pressed={level === filter.value}
               onClick={() => setLevel(filter.value)}
               className={cn(
-                "min-h-10 shrink-0 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700",
+                "min-h-10 shrink-0 rounded-full px-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600",
                 level === filter.value
-                  ? "bg-red-700 text-white"
+                  ? "bg-stone-950 text-white"
                   : "text-stone-600 hover:bg-white hover:text-stone-950",
               )}
             >
@@ -105,12 +92,13 @@ export function OutputLibrary({ tasks }: { tasks: OutputTaskSummary[] }) {
       </div>
 
       {visibleTasks.length > 0 ? (
-        <section className="grid gap-2" aria-label="输出任务">
+        <PremiumSurface aria-label="输出任务">
+          <div className="grid gap-2">
           {visibleTasks.map((task) => (
             <Link
               key={task.id}
               href={`/output/${task.id}`}
-              className="group grid gap-3 rounded-lg border border-stone-300 bg-white p-4 transition-colors hover:border-red-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 md:grid-cols-[1fr_auto] md:items-center"
+              className="group grid gap-3 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_14px_34px_rgba(15,23,42,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 md:grid-cols-[1fr_auto] md:items-center"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -137,36 +125,28 @@ export function OutputLibrary({ tasks }: { tasks: OutputTaskSummary[] }) {
                       ? "继续练"
                       : "未开始"}
                 </span>
-                <span className="rounded-lg bg-stone-100 px-3 py-2 font-semibold text-stone-800 group-hover:bg-red-700 group-hover:text-white">
+                <span className="rounded-full bg-white px-3 py-2 font-semibold text-stone-800 ring-1 ring-black/5 group-hover:bg-stone-950 group-hover:text-white">
                   {task.progress.lastPracticedAt ? "继续练" : "开始练习"}
                 </span>
               </div>
             </Link>
           ))}
-        </section>
+          </div>
+        </PremiumSurface>
       ) : (
-        <section className="rounded-lg border border-stone-300 bg-white p-6">
+        <PremiumSurface>
           <h2 className="text-balance text-xl font-semibold text-stone-950">
             这个等级暂时没有输出任务
           </h2>
           <button
             type="button"
             onClick={() => setLevel("all")}
-            className="mt-4 min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
+            className="mt-4 min-h-11 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500"
           >
             查看全部任务
           </button>
-        </section>
+        </PremiumSurface>
       )}
     </main>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-2xl font-semibold tabular-nums text-stone-950">{value}</p>
-      <p className="text-sm text-stone-600">{label}</p>
-    </div>
   );
 }
