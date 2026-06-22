@@ -7,8 +7,10 @@ export function AnswerFeedback({ feedback }: { feedback: AnswerFeedbackRecord })
 
   if (feedback.kind === "correct") {
     return (
-      <div className="grid min-h-64 content-center rounded-lg border border-green-200 bg-green-50 p-5 text-center">
-        <CheckCircle2 aria-hidden="true" className="mx-auto size-11 text-green-700" strokeWidth={1.8} />
+      <div className="grid min-h-64 content-center rounded-[26px] bg-emerald-50/80 p-6 text-center ring-1 ring-emerald-900/10">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-700 text-white shadow-[0_16px_35px_rgba(4,120,87,0.18)]">
+          <CheckCircle2 aria-hidden="true" className="size-8" strokeWidth={1.8} />
+        </span>
         <h2 className="mt-4 text-balance text-2xl font-semibold text-stone-950">
           {isPronunciationAssessment ? "这次跟读稳定" : "答对了，继续保持"}
         </h2>
@@ -18,7 +20,7 @@ export function AnswerFeedback({ feedback }: { feedback: AnswerFeedbackRecord })
             : "你的记忆正在变稳，下一题会继续按路线推进。"}
         </p>
         {!isPronunciationAssessment ? (
-          <p className="mx-auto mt-4 w-fit rounded-lg bg-white px-4 py-2 text-sm text-stone-700">
+          <p className="mx-auto mt-4 w-fit rounded-full bg-white px-4 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-black/5">
             正确答案：<strong className="font-semibold text-stone-950">{acceptedAnswer}</strong>
           </p>
         ) : null}
@@ -27,7 +29,7 @@ export function AnswerFeedback({ feedback }: { feedback: AnswerFeedbackRecord })
   }
 
   return (
-    <div className="grid min-h-64 content-center gap-5 rounded-lg border border-amber-200 bg-amber-50 p-5">
+    <div className="grid min-h-64 content-center gap-5 rounded-[26px] bg-amber-50/80 p-6 ring-1 ring-amber-900/10">
       <div className="flex items-start gap-3">
         <XCircle aria-hidden="true" className="mt-0.5 size-8 shrink-0 text-amber-800" strokeWidth={1.8} />
         <div>
@@ -47,7 +49,7 @@ export function AnswerFeedback({ feedback }: { feedback: AnswerFeedbackRecord })
         </div>
       </div>
       {feedback.willRetry ? (
-        <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-white px-4 py-3 text-pretty text-sm font-medium text-amber-950">
+        <p className="flex items-start gap-2 rounded-2xl bg-white px-4 py-3 text-pretty text-sm font-medium text-amber-950 shadow-sm ring-1 ring-black/5">
           <RotateCcw aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.8} />
           这个内容已经排入后面的练习，会换一种题型再出现。
         </p>

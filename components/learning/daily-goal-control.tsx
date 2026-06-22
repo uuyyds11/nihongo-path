@@ -45,11 +45,11 @@ export function DailyGoalControl({
 
   return (
     <section
-      className="flex flex-col gap-4 rounded-lg border border-stone-300 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 rounded-[28px] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.055)] ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between"
       aria-labelledby="daily-goal-title"
     >
       <div className="flex items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-lg bg-red-50 text-red-800">
+        <span className="grid size-11 place-items-center rounded-2xl bg-stone-950 text-white">
           <Clock3 aria-hidden="true" className="size-4" strokeWidth={1.8} />
         </span>
         <div>
@@ -68,7 +68,7 @@ export function DailyGoalControl({
             保存中
           </span>
         ) : null}
-        <div className="inline-grid grid-cols-3 rounded-lg border border-stone-300 bg-stone-50 p-1">
+        <div className="inline-grid grid-cols-3 rounded-full bg-stone-100 p-1.5 ring-1 ring-black/5">
           {minuteOptions.map((minutes) => (
             <button
               key={minutes}
@@ -76,9 +76,9 @@ export function DailyGoalControl({
               disabled={disabled || isSaving}
               aria-pressed={selected === minutes}
               className={cn(
-                "min-h-9 rounded-md px-4 text-sm font-semibold tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60",
+                "min-h-10 rounded-full px-4 text-sm font-semibold tabular-nums transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60",
                 selected === minutes
-                  ? "bg-red-700 text-white"
+                  ? "bg-red-600 text-white shadow-[0_10px_24px_rgba(220,38,38,0.22)]"
                   : "text-stone-600 hover:bg-white hover:text-stone-950",
               )}
               onClick={() => void selectGoal(minutes)}

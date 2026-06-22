@@ -64,14 +64,14 @@ export function SessionShell({
 
   if (!session && error) {
     return (
-      <section className="grid min-h-80 place-items-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+      <section className="grid min-h-80 place-items-center rounded-[30px] bg-red-50 p-6 text-center ring-1 ring-red-100">
         <div className="max-w-md">
           <AlertCircle aria-hidden="true" className="mx-auto size-8 text-red-800" strokeWidth={1.8} />
           <h2 className="mt-3 text-balance text-xl font-semibold text-stone-950">暂时无法开始学习</h2>
           <p className="mt-2 text-pretty text-sm leading-6 text-stone-600">{error}</p>
           <button
             type="button"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-red-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
             onClick={() => void onRetryLoad()}
           >
             <RefreshCw aria-hidden="true" className="size-4" strokeWidth={1.8} />
@@ -90,8 +90,9 @@ export function SessionShell({
   const progress = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <section className="overflow-hidden rounded-lg border border-stone-300 bg-white shadow-sm">
-      <header className="border-b border-stone-200 bg-stone-50 px-5 py-5 sm:px-6">
+    <section className="overflow-hidden rounded-[34px] bg-black/5 p-1.5 shadow-[0_22px_65px_rgba(15,23,42,0.08)]">
+      <div className="overflow-hidden rounded-[28px] bg-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]">
+      <header className="border-b border-black/5 bg-stone-50/80 px-5 py-5 sm:px-6">
         <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
           <div>
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-red-800">
@@ -107,7 +108,7 @@ export function SessionShell({
               当前计划 {session?.targetMinutes ?? 15} 分钟。答完这题后，系统会按表现决定下一步。
             </p>
           </div>
-          <div className="rounded-lg border border-stone-300 bg-white px-4 py-3 lg:min-w-44">
+          <div className="rounded-[22px] bg-white px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.06)] ring-1 ring-black/5 lg:min-w-44">
             <p className="text-xs font-semibold uppercase text-stone-500">当前进度</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-stone-950">
               {completedCount}
@@ -143,7 +144,7 @@ export function SessionShell({
               <button
                 type="button"
                 disabled={isSubmitting}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-red-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={() => void onContinue()}
               >
                 {isSubmitting ? "正在整理..." : "继续学习"}
@@ -167,6 +168,7 @@ export function SessionShell({
           </div>
         )}
       </div>
+      </div>
     </section>
   );
 }
@@ -183,7 +185,7 @@ function InlineError({ message }: { message: string }) {
 function SessionSkeleton() {
   return (
     <section
-      className="overflow-hidden rounded-lg border border-stone-300 bg-white"
+      className="overflow-hidden rounded-[30px] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5"
       aria-label="正在加载今日学习"
     >
       <div className="border-b border-stone-200 bg-stone-50 px-5 py-5 sm:px-6">

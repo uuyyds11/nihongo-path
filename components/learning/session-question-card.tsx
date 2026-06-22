@@ -71,16 +71,16 @@ export function SessionQuestionCard({
             {prompt.instruction}
           </h2>
         </div>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-stone-300 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-600">
+        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-600 ring-1 ring-black/5">
           <Keyboard aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
           Enter 提交
         </span>
       </div>
 
-      <div className="grid min-h-56 place-items-center rounded-lg border border-stone-200 bg-stone-50 px-5 py-8 text-center">
+      <div className="grid min-h-64 place-items-center rounded-[26px] bg-stone-50 px-5 py-10 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] ring-1 ring-black/5">
         <div>
           {prompt.isAudio ? (
-            <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-red-100 text-red-800">
+            <span className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-stone-950 text-red-200 shadow-[0_16px_35px_rgba(15,23,42,0.16)]">
               <Volume2 aria-hidden="true" className="size-7" strokeWidth={1.8} />
             </span>
           ) : null}
@@ -95,7 +95,7 @@ export function SessionQuestionCard({
         </div>
       </div>
 
-      <div className="grid gap-3 rounded-lg border border-stone-200 bg-white p-4">
+      <div className="grid gap-3 rounded-[24px] bg-white p-1 sm:p-2">
         <label htmlFor={`answer-${task.id}`} className="text-sm font-semibold text-stone-950">
           你的答案
         </label>
@@ -106,14 +106,14 @@ export function SessionQuestionCard({
             autoComplete="off"
             disabled={disabled}
             value={answer}
-            className="min-h-12 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-4 text-base text-stone-950 outline-none placeholder:text-stone-500 focus:border-red-700 focus:ring-2 focus:ring-red-700/20 disabled:cursor-not-allowed disabled:bg-stone-100"
+            className="min-h-12 min-w-0 flex-1 rounded-2xl bg-stone-100 px-4 text-base text-stone-950 outline-none ring-1 ring-black/5 placeholder:text-stone-500 transition duration-300 focus:bg-white focus:ring-2 focus:ring-red-600/25 disabled:cursor-not-allowed disabled:opacity-60"
             placeholder="在这里输入答案"
             onChange={(event) => setAnswer(event.target.value)}
           />
           <button
             type="submit"
             disabled={disabled || answer.trim().length === 0}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-red-700 px-6 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-600 px-6 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(220,38,38,0.2)] transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-red-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {disabled ? "正在检查..." : "提交答案"}
             <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />
