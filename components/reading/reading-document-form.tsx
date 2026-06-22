@@ -53,7 +53,7 @@ export function ReadingDocumentForm() {
           required
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+          className="min-h-11 rounded-2xl bg-stone-100 px-4 font-normal outline-none ring-1 ring-black/5 focus:bg-white focus:ring-2 focus:ring-red-600/25"
           placeholder="例如：今天读到的一篇短文"
         />
       </label>
@@ -66,7 +66,7 @@ export function ReadingDocumentForm() {
           rows={9}
           value={body}
           onChange={(event) => setBody(event.target.value)}
-          className="resize-y rounded-lg border border-stone-300 bg-white px-3 py-3 font-normal leading-7 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+          className="resize-y rounded-2xl bg-stone-100 px-4 py-3 font-normal leading-7 outline-none ring-1 ring-black/5 focus:bg-white focus:ring-2 focus:ring-red-600/25"
           placeholder="把要阅读的日语文章粘贴到这里"
         />
         <span className="text-right text-xs font-normal tabular-nums text-stone-500">{body.length}/20000</span>
@@ -78,7 +78,7 @@ export function ReadingDocumentForm() {
             id="reading-level"
             value={level}
             onChange={(event) => setLevel(event.target.value)}
-            className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700"
+            className="min-h-11 rounded-2xl bg-stone-100 px-4 font-normal outline-none ring-1 ring-black/5 focus:bg-white focus:ring-2 focus:ring-red-600/25"
           >
             <option value="free">未标注</option>
             <option value="n5">N5</option>
@@ -95,7 +95,7 @@ export function ReadingDocumentForm() {
             type="url"
             value={sourceUrl}
             onChange={(event) => setSourceUrl(event.target.value)}
-            className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 font-normal outline-none focus:border-red-700"
+            className="min-h-11 rounded-2xl bg-stone-100 px-4 font-normal outline-none ring-1 ring-black/5 focus:bg-white focus:ring-2 focus:ring-red-600/25"
             placeholder="https://..."
           />
         </label>
@@ -105,7 +105,7 @@ export function ReadingDocumentForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98] disabled:opacity-60"
         >
           <FilePlus2 className="size-4" aria-hidden="true" />
           {submitting ? "正在导入..." : "导入文章"}
@@ -113,7 +113,7 @@ export function ReadingDocumentForm() {
         <button
           type="button"
           onClick={useSample}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-stone-500"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 transition hover:bg-stone-200"
         >
           <Sparkles className="size-4" aria-hidden="true" />
           使用示例文章

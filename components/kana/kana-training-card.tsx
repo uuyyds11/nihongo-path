@@ -56,13 +56,13 @@ export function KanaTrainingCard({ allKana, current, currentIndex, mode, progres
   }
 
   return (
-    <section className="grid gap-5 rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm sm:p-6">
+    <section className="grid gap-5 rounded-[30px] bg-white p-5 shadow-[0_20px_55px_rgba(15,23,42,0.065)] ring-1 ring-black/5 sm:p-6">
       <div>
         <p className="text-sm font-semibold text-red-800">{prompt.label} · {current.row}</p>
         <h2 className="mt-2 text-balance text-2xl font-semibold text-stone-950">{prompt.title}</h2>
       </div>
 
-      <div className="grid min-h-56 place-items-center rounded-lg border border-stone-200 bg-white p-6 text-stone-950">
+      <div className="grid min-h-64 place-items-center rounded-[26px] bg-stone-50 p-6 text-stone-950 ring-1 ring-black/5">
         <div className="text-center">
           <strong className="block text-8xl font-semibold">{prompt.display}</strong>
           {mode === "listening" ? (
@@ -100,7 +100,7 @@ export function KanaTrainingCard({ allKana, current, currentIndex, mode, progres
         <p className="text-sm text-stone-500">当前状态：{progress?.status ?? "new"}</p>
         <button
           type="button"
-          className="inline-flex min-h-11 rounded-lg bg-red-700 px-4 py-3 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          className="inline-flex min-h-11 rounded-full bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
           onClick={() => {
             setSelected(null);
             setMessage(null);

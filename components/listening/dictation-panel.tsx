@@ -74,14 +74,14 @@ export function DictationPanel({
           rows={4}
           lang="ja"
           placeholder="可以使用汉字或假名，标点和空格不影响评分。"
-          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-3 leading-7 text-stone-950 outline-none placeholder:text-stone-500 focus:border-red-700 focus:ring-2 focus:ring-red-100"
+          className="w-full rounded-2xl bg-stone-100 px-4 py-3 leading-7 text-stone-950 outline-none ring-1 ring-black/5 placeholder:text-stone-500 focus:bg-white focus:ring-2 focus:ring-red-600/25"
         />
       </label>
       <button
         type="button"
         disabled={pending || !submitted.trim()}
         onClick={() => void submit()}
-        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Send aria-hidden="true" className="size-4" />
         {pending ? "正在评分" : "提交听写"}

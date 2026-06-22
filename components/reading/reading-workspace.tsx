@@ -124,7 +124,7 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
           <p className="text-sm font-semibold text-red-800">词语助手</p>
           {selected ? (
             <div className="mt-4 grid gap-4">
-              <div className="rounded-lg border border-stone-200 bg-white p-4">
+              <div className="rounded-[22px] bg-white p-4 ring-1 ring-black/5">
                 <strong lang="ja" className="break-words text-3xl text-stone-950">
                   {selected.token.text}
                 </strong>
@@ -148,7 +148,7 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
                   type="button"
                   disabled={savedKeys.has(`word:${selected.token.entry.surface}`)}
                   onClick={() => void save("word", selected.token.entry!.surface, selected.sentence)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50"
                 >
                   <BookmarkPlus className="size-4" aria-hidden="true" />
                   {savedKeys.has(`word:${selected.token.entry.surface}`) ? "已加入个人词库" : "加入个人词库"}
@@ -156,7 +156,7 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
               ) : null}
             </div>
           ) : (
-            <div className="mt-4 rounded-lg border border-dashed border-stone-300 bg-white p-4">
+            <div className="mt-4 rounded-[22px] bg-white p-4 ring-1 ring-black/5">
               <MousePointer2 aria-hidden="true" className="size-6 text-stone-500" strokeWidth={1.8} />
               <p className="mt-3 text-pretty leading-7 text-stone-600">
                 点击正文中带下划线的词语查看读音和含义。

@@ -84,7 +84,7 @@ export function KanaLearningPanel({
 
   return (
     <div className="grid gap-5">
-      <section className="rounded-lg border border-stone-300 bg-stone-50 p-4 shadow-sm">
+      <section className="rounded-[28px] bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5">
         <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <h2 className="text-xl font-semibold text-stone-950">{modeCopy[mode].title}</h2>
@@ -93,13 +93,13 @@ export function KanaLearningPanel({
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-2 sm:min-w-80">
-            <div className="rounded-lg border border-stone-200 bg-white p-3">
+            <div className="rounded-[20px] bg-stone-50 p-3 ring-1 ring-black/5">
               <dt className="text-xs font-semibold text-stone-500">已练记录</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-stone-950">
                 {studiedModeCount}
               </dd>
             </div>
-            <div className="rounded-lg border border-stone-200 bg-white p-3">
+            <div className="rounded-[20px] bg-stone-50 p-3 ring-1 ring-black/5">
               <dt className="text-xs font-semibold text-stone-500">发音待加强</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-stone-950">
                 {weakPronunciationCount}

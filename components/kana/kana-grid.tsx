@@ -14,7 +14,7 @@ interface KanaGridProps {
 
 export function KanaGrid({ kanaRows, selectedId, onSelect, progressByKey, pronunciationByItemId }: KanaGridProps) {
   return (
-    <section className="rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm sm:p-6">
+    <section className="rounded-[30px] bg-white p-5 shadow-[0_20px_55px_rgba(15,23,42,0.065)] ring-1 ring-black/5 sm:p-6">
       <div>
         <p className="text-sm font-semibold text-red-800">五十音表</p>
         <h2 className="mt-2 text-balance text-2xl font-semibold text-stone-950">平假名和片假名并排记忆。</h2>

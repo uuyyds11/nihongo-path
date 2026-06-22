@@ -92,7 +92,7 @@ export function ShadowingPanel({
                   ? recorder.stopRecording()
                   : void recorder.startRecording()
               }
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500"
             >
               {recorder.isRecording ? (
                 <Square aria-hidden="true" className="size-4" />
@@ -105,7 +105,7 @@ export function ShadowingPanel({
               <button
                 type="button"
                 onClick={recorder.clearRecording}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-red-400"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200"
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
                 重新录制
@@ -138,7 +138,7 @@ export function ShadowingPanel({
             type="button"
             disabled={pending}
             onClick={() => void submit("steady")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50"
           >
             <Check aria-hidden="true" className="size-4" />
             这次读稳了
@@ -147,7 +147,7 @@ export function ShadowingPanel({
             type="button"
             disabled={pending}
             onClick={() => void submit("needs_practice")}
-            className="min-h-11 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-red-400 disabled:opacity-50"
+            className="min-h-11 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200 disabled:opacity-50"
           >
             还需要练习
           </button>

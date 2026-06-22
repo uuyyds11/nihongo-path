@@ -71,7 +71,7 @@ export function OutputSelfRating({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="grid gap-3 rounded-lg bg-stone-100 p-4">
+        <div className="grid gap-3 rounded-[22px] bg-stone-100 p-4">
           <p className="text-sm font-semibold text-stone-900">教读提醒</p>
           <ul className="grid gap-2 text-sm leading-6 text-stone-700">
             {task.coachingNotes.map((note) => (
@@ -79,7 +79,7 @@ export function OutputSelfRating({
             ))}
           </ul>
         </div>
-        <div className="grid gap-3 rounded-lg border border-stone-200 p-4">
+        <div className="grid gap-3 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">
           <p className="text-sm font-semibold text-stone-900">我的跟读 / 复述录音</p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -98,7 +98,7 @@ export function OutputSelfRating({
               <button
                 type="button"
                 onClick={recorder.clearRecording}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-red-400"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-100"
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
                 重新录制
@@ -124,7 +124,7 @@ export function OutputSelfRating({
             type="button"
             disabled={pending}
             onClick={() => void submit("steady")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50"
           >
             <Check aria-hidden="true" className="size-4" />
             这次稳了
@@ -133,7 +133,7 @@ export function OutputSelfRating({
             type="button"
             disabled={pending}
             onClick={() => void submit("almost")}
-            className="min-h-11 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-red-400 disabled:opacity-50"
+            className="min-h-11 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200 disabled:opacity-50"
           >
             基本可以
           </button>
@@ -141,7 +141,7 @@ export function OutputSelfRating({
             type="button"
             disabled={pending}
             onClick={() => void submit("needs_practice")}
-            className="min-h-11 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-red-400 disabled:opacity-50"
+            className="min-h-11 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200 disabled:opacity-50"
           >
             还不稳
           </button>

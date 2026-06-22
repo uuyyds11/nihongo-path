@@ -117,7 +117,7 @@ export function OutputSubmissionPanel({
       </div>
 
       {result ? (
-        <div className="grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
+        <div className="grid gap-3 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">
           <div className="inline-flex items-center gap-2 text-sm font-semibold text-stone-900">
             <CheckCircle2 aria-hidden="true" className="size-4 text-red-700" />
             本轮反馈
@@ -131,7 +131,7 @@ export function OutputSubmissionPanel({
       ) : null}
 
       {sampleVisible ? (
-        <div className="grid gap-2 rounded-lg border border-stone-200 p-4">
+        <div className="grid gap-2 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">
           <p className="text-sm font-semibold text-stone-900">参考表达</p>
           <p className="text-pretty text-sm leading-7 text-stone-700">{task.sampleAnswer}</p>
         </div>
