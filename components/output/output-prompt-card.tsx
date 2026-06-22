@@ -1,10 +1,12 @@
 import { BookOpenText, ListChecks } from "lucide-react";
 import React from "react";
 import type { OutputWorkspaceData } from "@/lib/output/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 export function OutputPromptCard({ task }: { task: OutputWorkspaceData }) {
   return (
-    <div className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+    <PremiumSurface>
+      <div className="grid gap-4">
       <div>
         <p className="text-sm font-semibold text-red-800">
           {task.level.toUpperCase()} · {task.topicTitle}
@@ -17,7 +19,7 @@ export function OutputPromptCard({ task }: { task: OutputWorkspaceData }) {
         </p>
       </div>
 
-      <section className="grid gap-3 rounded-lg bg-stone-100 p-4">
+      <section className="grid gap-3 rounded-[22px] bg-stone-100 p-4">
         <div className="inline-flex items-center gap-2 text-sm font-semibold text-stone-900">
           <BookOpenText aria-hidden="true" className="size-4 text-red-700" />
           任务提示
@@ -26,7 +28,7 @@ export function OutputPromptCard({ task }: { task: OutputWorkspaceData }) {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-lg border border-stone-200 p-4">
+        <section className="rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">
           <div className="inline-flex items-center gap-2 text-sm font-semibold text-stone-900">
             <ListChecks aria-hidden="true" className="size-4 text-red-700" />
             关键词
@@ -42,7 +44,7 @@ export function OutputPromptCard({ task }: { task: OutputWorkspaceData }) {
             ))}
           </div>
         </section>
-        <section className="rounded-lg border border-stone-200 p-4">
+        <section className="rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">
           <p className="text-sm font-semibold text-stone-900">句型提醒</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {task.targetPatterns.length > 0 ? (
@@ -60,6 +62,7 @@ export function OutputPromptCard({ task }: { task: OutputWorkspaceData }) {
           </div>
         </section>
       </div>
-    </div>
+      </div>
+    </PremiumSurface>
   );
 }

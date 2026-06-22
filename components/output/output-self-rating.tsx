@@ -8,6 +8,7 @@ import type {
   OutputSelfRating as OutputSelfRatingValue,
   OutputWorkspaceData,
 } from "@/lib/output/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 export function OutputSelfRating({
   task,
@@ -60,7 +61,8 @@ export function OutputSelfRating({
   }
 
   return (
-    <section className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+    <PremiumSurface>
+      <div className="grid gap-4">
       <div>
         <h2 className="text-balance text-xl font-semibold text-stone-950">对照修正</h2>
         <p className="mt-1 text-pretty text-sm leading-6 text-stone-600">
@@ -87,7 +89,7 @@ export function OutputSelfRating({
                   ? recorder.stopRecording()
                   : void recorder.startRecording()
               }
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500"
             >
               <Mic aria-hidden="true" className="size-4" />
               {recorder.isRecording ? "停止录音" : "开始录音"}
@@ -152,6 +154,7 @@ export function OutputSelfRating({
           {error}
         </p>
       ) : null}
-    </section>
+      </div>
+    </PremiumSurface>
   );
 }

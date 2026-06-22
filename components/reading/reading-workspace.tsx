@@ -3,6 +3,7 @@
 import { BookmarkPlus, ExternalLink, Library, MousePointer2, Trash2 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import type { ReadingToken, ReadingWorkspaceData, SavedReadingItemRecord } from "@/lib/reading/types";
+import { PremiumPageHero, PremiumSurface } from "@/components/ui/premium-page";
 
 export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspaceData }) {
   const [selected, setSelected] = useState<{ token: ReadingToken; sentence: string } | null>(null);
@@ -38,42 +39,38 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
   }
 
   return (
-    <main className="grid max-w-6xl gap-6">
-      <header className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 shadow-sm sm:p-6 lg:grid-cols-[1fr_auto] lg:items-start">
-        <div>
-          <p className="text-sm font-semibold text-red-800">
-            阅读实验室 · {initialData.document.level === "free" ? "自由阅读" : initialData.document.level.toUpperCase()}
-          </p>
-          <h1 className="mt-2 max-w-4xl text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
-            {initialData.document.title}
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+    <main className="grid max-w-6xl gap-6 overflow-x-hidden">
+      <PremiumPageHero
+        eyebrow={`阅读实验室 · ${initialData.document.level === "free" ? "自由阅读" : initialData.document.level.toUpperCase()}`}
+        title={initialData.document.title}
+        description={`逐句阅读并收藏需要复习的词语。当前已收藏 ${savedItems.length} 个词句。`}
+        icon={Library}
+        compact
+        aside={<div className="grid gap-2">
             {initialData.document.sourceUrl ? (
               <a
                 href={initialData.document.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-red-800 hover:underline"
+                className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-white/[0.08] px-4 text-sm font-semibold text-white ring-1 ring-white/10 hover:bg-white/[0.12]"
               >
                 查看原始来源
                 <ExternalLink className="size-4" aria-hidden="true" />
               </a>
             ) : null}
-            <span className="text-sm text-stone-500">已收藏 {savedItems.length} 个词句</span>
-          </div>
-        </div>
         <button
           type="button"
           onClick={() => void removeDocument()}
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 hover:border-red-300 hover:text-red-800"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-white/[0.08] px-4 text-sm font-semibold text-stone-200 ring-1 ring-white/10 hover:bg-white/[0.12] hover:text-white"
         >
           <Trash2 className="size-4" aria-hidden="true" />
           删除材料
         </button>
-      </header>
+        </div>}
+      />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="rounded-lg border border-stone-300 bg-white p-5 shadow-sm sm:p-6" aria-label="文章正文">
+        <PremiumSurface aria-label="文章正文">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
             <div>
               <p className="text-sm font-semibold text-red-800">正文阅读</p>
@@ -86,7 +83,7 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
 
           <div className="grid gap-5">
             {initialData.sentences.map((sentence, index) => (
-              <article key={sentence.id} className="rounded-lg border border-stone-200 bg-stone-50 p-4">
+              <article key={sentence.id} className="rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">
                 <div lang="ja" className="text-pretty text-xl leading-10 text-stone-950">
                   {sentence.tokens.map((token, tokenIndex) =>
                     token.wordLike ? (
@@ -112,7 +109,7 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
                     type="button"
                     disabled={savedKeys.has(`sentence:${sentence.text}`)}
                     onClick={() => void save("sentence", sentence.text, sentence.text)}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 hover:border-red-400 disabled:opacity-50"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-700 ring-1 ring-black/5 hover:bg-stone-100 disabled:opacity-50"
                   >
                     <BookmarkPlus className="size-4" aria-hidden="true" />
                     {savedKeys.has(`sentence:${sentence.text}`) ? "已收藏句子" : "收藏句子"}
@@ -121,9 +118,9 @@ export function ReadingWorkspace({ initialData }: { initialData: ReadingWorkspac
               </article>
             ))}
           </div>
-        </section>
+        </PremiumSurface>
 
-        <aside className="h-fit rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm xl:sticky xl:top-6">
+        <aside className="h-fit rounded-[28px] bg-stone-100 p-5 ring-1 ring-black/5 xl:sticky xl:top-6">
           <p className="text-sm font-semibold text-red-800">词语助手</p>
           {selected ? (
             <div className="mt-4 grid gap-4">

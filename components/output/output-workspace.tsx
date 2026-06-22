@@ -10,6 +10,8 @@ import type {
   OutputProgressRecord,
   OutputWorkspaceData,
 } from "@/lib/output/types";
+import { PremiumMetric, PremiumPageHero } from "@/components/ui/premium-page";
+import { Mic } from "lucide-react";
 
 export function OutputWorkspace({
   initialData,
@@ -37,8 +39,8 @@ export function OutputWorkspace({
   }
 
   return (
-    <main className="grid max-w-5xl gap-7">
-      <header className="border-b border-stone-300 pb-6">
+    <main className="grid max-w-5xl gap-7 overflow-x-hidden">
+      <div>
         <Link
           href="/output"
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-stone-700 hover:text-red-800"
@@ -46,39 +48,8 @@ export function OutputWorkspace({
           <ArrowLeft aria-hidden="true" className="size-4" />
           返回输出实验室
         </Link>
-        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-red-800">
-              {initialData.taskType === "retell"
-                ? "听后复述"
-                : initialData.taskType === "sentence_build"
-                  ? "关键词造句"
-                  : "短写作"}
-            </p>
-            <h1 className="mt-2 text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
-              {initialData.title}
-            </h1>
-          </div>
-          <div className="flex gap-5 text-sm text-stone-600">
-            <span>
-              练习{" "}
-              <strong className="tabular-nums text-stone-950">{progress.practiceCount}</strong>
-            </span>
-            <span>
-              状态{" "}
-              <strong className="text-stone-950">
-                {progress.status === "steady"
-                  ? "稳了"
-                  : progress.status === "needs_practice"
-                    ? "待加强"
-                    : progress.status === "learning"
-                      ? "进行中"
-                      : "未开始"}
-              </strong>
-            </span>
-          </div>
-        </div>
-      </header>
+      </div>
+      <PremiumPageHero eyebrow={initialData.taskType === "retell" ? "听后复述" : initialData.taskType === "sentence_build" ? "关键词造句" : "短写作"} title={initialData.title} description={initialData.scenario} icon={Mic} compact aside={<div className="grid grid-cols-2 gap-2"><PremiumMetric label="练习次数" value={progress.practiceCount} /><PremiumMetric label="当前状态" value={progress.status === "steady" ? "稳了" : progress.status === "needs_practice" ? "待加强" : progress.status === "learning" ? "进行中" : "未开始"} /></div>} />
 
       <OutputPromptCard task={{ ...initialData, progress }} />
       <OutputSubmissionPanel
@@ -97,7 +68,7 @@ export function OutputWorkspace({
         {initialData.nextTaskId ? (
           <Link
             href={`/output/${initialData.nextTaskId}`}
-            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500"
           >
             下一个任务
             <ArrowRight aria-hidden="true" className="size-4" />

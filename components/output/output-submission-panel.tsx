@@ -7,6 +7,7 @@ import type {
   OutputProgressRecord,
   OutputWorkspaceData,
 } from "@/lib/output/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 export function OutputSubmissionPanel({
   task,
@@ -73,7 +74,8 @@ export function OutputSubmissionPanel({
   }
 
   return (
-    <section className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+    <PremiumSurface>
+      <div className="grid gap-4">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-balance text-xl font-semibold text-stone-950">组织输出</h2>
@@ -84,7 +86,7 @@ export function OutputSubmissionPanel({
         <button
           type="button"
           onClick={() => void revealSample()}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:border-red-400"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200"
         >
           <Eye aria-hidden="true" className="size-4" />
           查看参考
@@ -96,7 +98,7 @@ export function OutputSubmissionPanel({
         onChange={(event) => setSubmitted(event.target.value)}
         rows={6}
         placeholder="先写一个最短可用表达，再慢慢补完整。"
-        className="w-full rounded-lg border border-stone-300 bg-stone-50 px-4 py-3 text-sm leading-7 text-stone-950 outline-none ring-0 placeholder:text-stone-400 focus:border-red-400"
+        className="w-full rounded-2xl bg-stone-100 px-4 py-3 text-sm leading-7 text-stone-950 outline-none ring-1 ring-black/5 placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-red-600/25"
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -104,7 +106,7 @@ export function OutputSubmissionPanel({
           type="button"
           disabled={pending || submitted.trim().length === 0}
           onClick={() => void submit()}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50"
         >
           <Send aria-hidden="true" className="size-4" />
           提交输出
@@ -140,6 +142,7 @@ export function OutputSubmissionPanel({
           {error}
         </p>
       ) : null}
-    </section>
+      </div>
+    </PremiumSurface>
   );
 }

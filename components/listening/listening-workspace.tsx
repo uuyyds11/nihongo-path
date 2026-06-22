@@ -17,6 +17,7 @@ import type {
   ListeningProgressRecord,
   ListeningWorkspaceData,
 } from "@/lib/listening/types";
+import { PremiumMetric, PremiumPageHero } from "@/components/ui/premium-page";
 
 export function ListeningWorkspace({
   initialData,
@@ -74,8 +75,8 @@ export function ListeningWorkspace({
   }
 
   return (
-    <main className="grid max-w-5xl gap-7">
-      <header className="border-b border-stone-300 pb-6">
+    <main className="grid max-w-5xl gap-7 overflow-x-hidden">
+      <div>
         <Link
           href="/listening"
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-stone-700 hover:text-red-800"
@@ -83,37 +84,11 @@ export function ListeningWorkspace({
           <ArrowLeft aria-hidden="true" className="size-4" />
           返回听力材料
         </Link>
-        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-red-800">
-              {initialData.level.toUpperCase()} · {initialData.topicTitle}
-            </p>
-            <h1 className="mt-2 text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
-              {initialData.title}
-            </h1>
-            <p className="mt-3 max-w-[65ch] text-pretty leading-7 text-stone-600">
-              {initialData.focus}
-            </p>
-          </div>
-          <div className="flex gap-5 text-sm text-stone-600">
-            <span>
-              播放{" "}
-              <strong className="tabular-nums text-stone-950">
-                {progress.playCount + progress.slowPlayCount}
-              </strong>
-            </span>
-            <span>
-              最佳听写{" "}
-              <strong className="tabular-nums text-stone-950">
-                {Math.round(progress.dictationBestScore * 100)}%
-              </strong>
-            </span>
-          </div>
-        </div>
-      </header>
+      </div>
+      <PremiumPageHero eyebrow={`${initialData.level.toUpperCase()} · ${initialData.topicTitle}`} title={initialData.title} description={initialData.focus} icon={Headphones} compact aside={<div className="grid grid-cols-2 gap-2"><PremiumMetric label="播放" value={progress.playCount + progress.slowPlayCount} /><PremiumMetric label="最佳听写" value={`${Math.round(progress.dictationBestScore * 100)}%`} /></div>} />
 
       <ol className="grid gap-6">
-        <li className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+        <li className="grid gap-4 rounded-[28px] bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5 sm:p-6">
           <StepHeading
             number="1"
             icon={Headphones}
@@ -127,7 +102,7 @@ export function ListeningWorkspace({
           />
         </li>
 
-        <li className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+        <li className="grid gap-4 rounded-[28px] bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5 sm:p-6">
           <StepHeading
             number="2"
             icon={ListMusic}
@@ -175,7 +150,7 @@ export function ListeningWorkspace({
           )}
         </li>
 
-        <li className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+        <li className="grid gap-4 rounded-[28px] bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5 sm:p-6">
           <StepHeading
             number="3"
             icon={PenLine}
@@ -188,7 +163,7 @@ export function ListeningWorkspace({
           />
         </li>
 
-        <li className="grid gap-4 rounded-lg border border-stone-300 bg-white p-5 sm:p-6">
+        <li className="grid gap-4 rounded-[28px] bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5 sm:p-6">
           <StepHeading
             number="4"
             icon={Headphones}
@@ -215,7 +190,7 @@ export function ListeningWorkspace({
         {initialData.nextTrackId ? (
           <Link
             href={`/listening/${initialData.nextTrackId}`}
-            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500"
           >
             下一段听力
             <ArrowRight aria-hidden="true" className="size-4" />
