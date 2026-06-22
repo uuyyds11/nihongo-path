@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenText, Clock3 } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { AdvancedContentPanel } from "@/components/library/advanced-content-panel";
 import { PronunciationCoach } from "@/components/pronunciation/pronunciation-coach";
 import { getPronunciationCoach } from "@/lib/curriculum/pronunciation-coach";
 import type { CurriculumTopicDetail } from "@/lib/db/repositories/curriculum-repository";
+import { PremiumMetric, PremiumPageHero, PremiumSurface } from "@/components/ui/premium-page";
 
 const kindLabels = {
   kana: "假名",
@@ -17,7 +18,7 @@ const kindLabels = {
 
 export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
   return (
-    <main className="grid max-w-6xl gap-7">
+    <main className="grid max-w-6xl gap-7 overflow-x-hidden">
       <div>
         <Link
           href="/library"
@@ -26,18 +27,8 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
           <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.8} />
           返回课程资料库
         </Link>
-        <p className="mt-5 text-sm font-semibold text-red-800">
-          {topic.courseTitle} 主题课程
-        </p>
-        <h1 className="mt-2 max-w-3xl text-balance text-3xl font-semibold leading-tight text-stone-950 sm:text-4xl">
-          {topic.title}
-        </h1>
-        <p className="mt-3 max-w-[65ch] text-pretty leading-7 text-stone-600">{topic.description}</p>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm tabular-nums text-stone-600">
-          <span>{topic.lessonCount} 个课节</span>
-          <span>{topic.itemCount} 个学习项</span>
-        </div>
       </div>
+      <PremiumPageHero eyebrow={`${topic.courseTitle} 主题课程`} title={topic.title} description={topic.description} icon={BookOpenText} compact aside={<div className="grid grid-cols-2 gap-2"><PremiumMetric label="课节" value={topic.lessonCount} /><PremiumMetric label="学习项" value={topic.itemCount} /></div>} />
 
       <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav className="lg:sticky lg:top-6 lg:self-start" aria-label="课节导航">
@@ -58,7 +49,7 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
 
         <div className="grid gap-10">
           {topic.lessons.map((lesson) => (
-            <section key={lesson.id} id={lesson.id} className="scroll-mt-6">
+            <PremiumSurface key={lesson.id} id={lesson.id} className="scroll-mt-6">
               <header className="border-b border-stone-300 pb-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -134,7 +125,7 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
                   );
                 })}
               </div>
-            </section>
+            </PremiumSurface>
           ))}
         </div>
       </div>
@@ -145,7 +136,7 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
         </p>
         <Link
           href="/today"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
         >
           开始今日学习
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />

@@ -10,6 +10,7 @@ import Link from "next/link";
 import React from "react";
 import type { CurriculumCourseDefinition } from "@/lib/curriculum/types";
 import type { CurriculumTopicProgress } from "@/lib/db/repositories/curriculum-repository";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 type TopicUnlockState =
   | "completed"
@@ -40,8 +41,8 @@ export function TopicOverview({
   courses: readonly CurriculumCourseView[];
 }) {
   return (
-    <section aria-labelledby="curriculum-title">
-      <div className="flex items-end justify-between gap-4 border-b border-stone-300 pb-4">
+    <PremiumSurface aria-labelledby="curriculum-title">
+      <div className="flex items-end justify-between gap-4 pb-4">
         <div>
           <h2 id="curriculum-title" className="text-balance text-2xl font-semibold text-stone-950">
             学习路线
@@ -56,7 +57,7 @@ export function TopicOverview({
       </div>
 
       <div className="grid gap-10 pt-2">
-        <div className="grid gap-4 border-b border-stone-300 py-5 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center">
+        <div className="grid gap-4 rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center">
           <span className="grid size-12 place-items-center rounded-lg bg-stone-200 text-stone-700">
             <Languages aria-hidden="true" className="size-5" strokeWidth={1.8} />
           </span>
@@ -68,7 +69,7 @@ export function TopicOverview({
           </div>
           <Link
             href="/kana"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-950 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-950 ring-1 ring-black/5 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
           >
             查看五十音
             <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />
@@ -76,7 +77,7 @@ export function TopicOverview({
         </div>
 
         {courses.map((course) => (
-          <section key={course.id} aria-labelledby={`${course.code}-title`}>
+          <section key={course.id} className="rounded-[26px] bg-stone-50 p-4 ring-1 ring-black/5 sm:p-5" aria-labelledby={`${course.code}-title`}>
             <header className="border-b border-stone-300 pb-3">
               <p className="text-sm font-semibold text-red-800">{course.targetLevel} 课程</p>
               <h3 id={`${course.code}-title`} className="mt-1 text-2xl font-semibold text-stone-950">
@@ -85,7 +86,7 @@ export function TopicOverview({
               <p className="mt-1 text-sm leading-6 text-stone-600">{course.description}</p>
             </header>
 
-            <div className="divide-y divide-stone-300">
+            <div className="mt-2 grid gap-2">
               {course.topics.map((topic) => {
                 const content = (
                   <>
@@ -121,7 +122,7 @@ export function TopicOverview({
                   <Link
                     key={topic.id}
                     href={`/library/${topic.code}`}
-                    className="grid gap-4 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-700 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center"
+                    className="grid gap-4 rounded-[20px] bg-white p-4 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(15,23,42,0.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center"
                   >
                     {content}
                     <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-red-800">
@@ -135,6 +136,6 @@ export function TopicOverview({
           </section>
         ))}
       </div>
-    </section>
+    </PremiumSurface>
   );
 }

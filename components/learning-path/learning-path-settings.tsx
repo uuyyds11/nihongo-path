@@ -5,6 +5,7 @@ import type {
   LearningLevel,
   UserLearningPreference,
 } from "@/lib/placement/types";
+import { PremiumSurface } from "@/components/ui/premium-page";
 
 const levels: Array<{ value: LearningLevel; label: string }> = [
   { value: "kana", label: "五十音基础" },
@@ -66,11 +67,11 @@ export function LearningPathSettings() {
   }
 
   if (isLoading) {
-    return <div className="min-h-64 rounded-lg border border-stone-300 bg-stone-50" />;
+    return <div className="min-h-64 rounded-[28px] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5" />;
   }
 
   return (
-    <section className="rounded-lg border border-stone-300 bg-stone-50 p-5 shadow-sm sm:p-6">
+    <PremiumSurface>
       <dl className="grid gap-4 border-b border-stone-200 pb-5 sm:grid-cols-2">
         <div>
           <dt className="text-sm font-semibold text-stone-500">当前起始方式</dt>
@@ -98,7 +99,7 @@ export function LearningPathSettings() {
             id="learning-level"
             value={level}
             onChange={(event) => setLevel(event.target.value as LearningLevel)}
-            className="min-h-12 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20"
+            className="min-h-12 min-w-0 flex-1 rounded-2xl bg-stone-100 px-4 ring-1 ring-black/5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-600/25"
           >
             {levels.map((item) => (
               <option key={item.value} value={item.value}>
@@ -109,7 +110,7 @@ export function LearningPathSettings() {
           <button
             type="button"
             onClick={() => void save()}
-            className="min-h-12 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800"
+            className="min-h-12 rounded-full bg-red-600 px-6 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98]"
           >
             保存路线
           </button>
@@ -125,6 +126,6 @@ export function LearningPathSettings() {
       >
         重新参加水平测评
       </a>
-    </section>
+    </PremiumSurface>
   );
 }
