@@ -17,6 +17,7 @@ import {
   getListeningTrack,
   listeningCatalog,
 } from "@/lib/listening/catalog";
+import { loopStageNumber } from "@/lib/listening/loop-schedule";
 import { evaluateDictation } from "@/lib/listening/dictation";
 import type {
   DictationResult,
@@ -27,6 +28,8 @@ import type {
   ListeningWorkspaceData,
   ShadowingStatus,
 } from "@/lib/listening/types";
+import { getRetellTaskForListeningSource } from "@/lib/output/catalog";
+import type { OutputTask } from "@/lib/output/types";
 
 const localUserId = "local-user";
 const validEvents = new Set<ListeningEventType>([
@@ -51,6 +54,7 @@ const productionService = createListeningService({
   submitAnswer,
   catalog: listeningCatalog,
   evaluateDictation,
+  getRetellTaskForListeningSource,
   now: () => new Date(),
 });
 
@@ -147,6 +151,7 @@ interface ListeningServiceDependencies<C> {
   ): Promise<SubmitAnswerResult>;
   catalog: ListeningTrack[];
   evaluateDictation(expected: string, submitted: string): DictationResult;
+  getRetellTaskForListeningSource(sourceId: string): OutputTask | undefined;
   now(): Date;
 }
 
@@ -203,12 +208,31 @@ function createListeningService<C>(
       const track = trackById.get(input.knowledgeItemId);
       if (!track) return undefined;
       const progress = await readProgress(input.userId, track.knowledgeItemId);
+      const retellingTask = dependencies.getRetellTaskForListeningSource(
+        track.knowledgeItemId,
+      );
+      if (!retellingTask) {
+        throw new Error("该听力材料缺少关联复述任务。");
+      }
       const index = dependencies.catalog.findIndex(
         (item) => item.knowledgeItemId === track.knowledgeItemId,
       );
       return {
         ...track,
         progress,
+        loop: {
+          status: progress.loopStatus,
+          stage: progress.loopStage,
+          phase: progress.loopPhase,
+          stageNumber: loopStageNumber(progress.loopStage),
+          stageCount: 8,
+          isDue:
+            progress.loopStatus === "scheduled" &&
+            progress.nextLoopReviewAt !== null &&
+            progress.nextLoopReviewAt <= dependencies.now().toISOString(),
+          dueAt: progress.nextLoopReviewAt,
+        },
+        retellingTask,
         nextTrackId:
           dependencies.catalog[index + 1]?.knowledgeItemId ?? null,
       };

@@ -43,6 +43,17 @@ const reviewPhases: ListeningLoopPhase[] = [
   "retelling",
 ];
 
+const stageOrder: ListeningLoopStage[] = [
+  "initial",
+  "same_day",
+  "day_1",
+  "day_2",
+  "day_4",
+  "day_7",
+  "day_14",
+  "day_28",
+];
+
 export function phasesForStage(
   stage: ListeningLoopStage,
 ): ListeningLoopPhase[] {
@@ -72,6 +83,10 @@ export function completeLoopStage(
       ? new Date(completedAt.getTime() + transition.delayMs).toISOString()
       : null,
   };
+}
+
+export function loopStageNumber(stage: ListeningLoopStage): number {
+  return stageOrder.indexOf(stage) + 1;
 }
 
 export function retellingSupportForStage(

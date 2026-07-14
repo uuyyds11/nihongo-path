@@ -4,6 +4,7 @@ import type {
   ListeningProgressRecord,
   ListeningTrack,
 } from "@/lib/listening/types";
+import type { OutputTask } from "@/lib/output/types";
 
 const track: ListeningTrack = {
   knowledgeItemId: "listening-test",
@@ -18,6 +19,26 @@ const track: ListeningTrack = {
   sentences: ["今日は学校へ行きます。"],
   difficulty: 1,
   audioPath: "/audio/listening/listening-test.mp3",
+};
+
+const retellingTask: OutputTask = {
+  id: "output-test-retell",
+  level: "n5",
+  topicId: "topic-test",
+  topicCode: "test",
+  topicTitle: "测试主题",
+  title: "测试复述",
+  scenario: "复述测试材料。",
+  sourceType: "curriculum_listening",
+  sourceId: track.knowledgeItemId,
+  taskType: "retell",
+  prompt: "请复述听到的内容。",
+  keywords: ["学校"],
+  targetPatterns: ["へ行きます"],
+  sampleAnswer: track.transcript,
+  coachingNotes: ["先说时间，再说动作。"],
+  relatedKnowledgeItemIds: [track.knowledgeItemId],
+  difficulty: 1,
 };
 
 function progress(overrides: Partial<ListeningProgressRecord> = {}): ListeningProgressRecord {
@@ -68,6 +89,7 @@ function setup(options: { claimed?: boolean; current?: ListeningProgressRecord }
     transaction: async (work) => work(connection),
     submitAnswer: submitAnswer as never,
     catalog: [track],
+    getRetellTaskForListeningSource: () => retellingTask,
     evaluateDictation: (_expected, submitted) => ({
       expected: track.transcript,
       submitted,
@@ -89,6 +111,35 @@ describe("listening service", () => {
     const result = await service.getLibrary({ userId: "local-user" });
     expect(result).toHaveLength(1);
     expect(result[0]?.progress.playCount).toBe(0);
+  });
+
+  it("为训练工作区组合闭环视图和关联复述任务", async () => {
+    const { service } = setup({
+      current: progress({
+        loopStatus: "scheduled",
+        loopStage: "day_4",
+        nextLoopReviewAt: "2026-06-15T11:00:00.000Z",
+      }),
+    });
+    const result = await service.getWorkspace({
+      userId: "local-user",
+      knowledgeItemId: track.knowledgeItemId,
+    });
+
+    expect(result).toMatchObject({
+      loop: {
+        status: "scheduled",
+        stage: "day_4",
+        phase: "blind_listening",
+        stageNumber: 5,
+        stageCount: 8,
+        isDue: true,
+      },
+      retellingTask: {
+        sourceId: track.knowledgeItemId,
+        taskType: "retell",
+      },
+    });
   });
 
   it("does not count a duplicate playback event twice", async () => {

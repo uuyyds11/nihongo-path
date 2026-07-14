@@ -1,4 +1,5 @@
 import type { CurriculumCourseCode } from "@/lib/curriculum/types";
+import type { OutputTask } from "@/lib/output/types";
 
 export type ListeningLevel = CurriculumCourseCode;
 export type ListeningEventType =
@@ -77,6 +78,16 @@ export interface ListeningTrackSummary extends ListeningTrack {
   progress: ListeningProgressRecord;
 }
 
+export interface ListeningLoopView {
+  status: ListeningLoopStatus;
+  stage: ListeningLoopStage;
+  phase: ListeningLoopPhase;
+  stageNumber: number;
+  stageCount: 8;
+  isDue: boolean;
+  dueAt: string | null;
+}
+
 export interface DictationResult {
   expected: string;
   submitted: string;
@@ -89,5 +100,7 @@ export interface DictationResult {
 }
 
 export interface ListeningWorkspaceData extends ListeningTrackSummary {
+  loop: ListeningLoopView;
+  retellingTask: OutputTask;
   nextTrackId: string | null;
 }
