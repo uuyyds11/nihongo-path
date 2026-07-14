@@ -8,6 +8,26 @@ export type ListeningEventType =
   | "complete_session";
 export type ShadowingStatus = "unseen" | "steady" | "needs_practice";
 export type DictationRating = "steady" | "partial" | "retry";
+export type ListeningLoopStage =
+  | "initial"
+  | "same_day"
+  | "day_1"
+  | "day_2"
+  | "day_4"
+  | "day_7"
+  | "day_14"
+  | "day_28";
+export type ListeningLoopPhase =
+  | "blind_listening"
+  | "intensive_listening"
+  | "shadowing"
+  | "retelling";
+export type ListeningLoopStatus =
+  | "not_started"
+  | "in_progress"
+  | "scheduled"
+  | "passed";
+export type ListeningDifficultyRating = "easy" | "suitable" | "hard";
 
 export interface ListeningProgressRecord {
   userId: string;
@@ -57,4 +77,3 @@ export interface DictationResult {
 export interface ListeningWorkspaceData extends ListeningTrackSummary {
   nextTrackId: string | null;
 }
-
