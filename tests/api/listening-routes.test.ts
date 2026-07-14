@@ -6,9 +6,15 @@ const mocks = vi.hoisted(() => ({
   trackListeningEvent: vi.fn(),
   submitListeningDictation: vi.fn(),
   submitListeningShadowing: vi.fn(),
+  applyListeningLoopAction: vi.fn(),
+  getPriorityListeningLoop: vi.fn(),
 }));
 
 vi.mock("@/lib/listening/service", () => mocks);
+vi.mock("@/lib/listening/loop-service", () => ({
+  applyListeningLoopAction: mocks.applyListeningLoopAction,
+  getPriorityListeningLoop: mocks.getPriorityListeningLoop,
+}));
 
 const knownId = "listening-introduction-exchange";
 
@@ -143,5 +149,88 @@ describe("listening API routes", () => {
     );
     expect(response.status).toBe(404);
     expect(mocks.submitListeningDictation).not.toHaveBeenCalled();
+  });
+
+  it("推进带幂等键的闭环动作", async () => {
+    mocks.applyListeningLoopAction.mockResolvedValue({
+      duplicate: false,
+      progress: { loopPhase: "shadowing" },
+    });
+    const route = await import(
+      "@/app/api/listening/[knowledgeItemId]/loop/route"
+    );
+    const response = await route.POST(
+      postRequest(
+        `/api/listening/${knownId}/loop`,
+        { action: "advance_phase" },
+        "loop-1",
+      ),
+      { params: Promise.resolve({ knowledgeItemId: knownId }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.applyListeningLoopAction).toHaveBeenCalledWith({
+      knowledgeItemId: knownId,
+      action: "advance_phase",
+      value: undefined,
+      idempotencyKey: "loop-1",
+    });
+  });
+
+  it("闭环写接口要求幂等键", async () => {
+    const route = await import(
+      "@/app/api/listening/[knowledgeItemId]/loop/route"
+    );
+    const response = await route.POST(
+      postRequest(`/api/listening/${knownId}/loop`, {
+        action: "start_stage",
+      }),
+      { params: Promise.resolve({ knowledgeItemId: knownId }) },
+    );
+
+    expect(response.status).toBe(400);
+    expect(mocks.applyListeningLoopAction).not.toHaveBeenCalled();
+  });
+
+  it("提前开始复习时返回 409 和准确到期时间", async () => {
+    mocks.applyListeningLoopAction.mockRejectedValue({
+      status: 409,
+      message: "本阶段尚未到期。",
+      dueAt: "2026-07-15T08:00:00.000Z",
+    });
+    const route = await import(
+      "@/app/api/listening/[knowledgeItemId]/loop/route"
+    );
+    const response = await route.POST(
+      postRequest(
+        `/api/listening/${knownId}/loop`,
+        { action: "start_stage" },
+        "loop-early",
+      ),
+      { params: Promise.resolve({ knowledgeItemId: knownId }) },
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: "本阶段尚未到期。",
+      dueAt: "2026-07-15T08:00:00.000Z",
+    });
+  });
+
+  it("返回今日最高优先级的听力闭环", async () => {
+    mocks.getPriorityListeningLoop.mockResolvedValue({
+      track: { knowledgeItemId: knownId, title: "自我介绍" },
+      progress: { loopStage: "day_4", loopPhase: "shadowing" },
+    });
+    const route = await import("@/app/api/listening/priority/route");
+    const response = await route.GET();
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      priority: {
+        track: { knowledgeItemId: knownId },
+        progress: { loopStage: "day_4" },
+      },
+    });
   });
 });
