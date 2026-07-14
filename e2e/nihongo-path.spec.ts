@@ -1,4 +1,28 @@
 import { expect, test } from "@playwright/test";
+import { getDb } from "@/lib/db/pool";
+
+const listeningLoopItemId = "listening-introduction-exchange";
+
+async function resetListeningLoopFixture() {
+  const pool = await getDb();
+
+  // 这个场景会持久化训练断点；测试前仅清理对应材料，保证本地重复执行仍从初学开始。
+  await pool.execute(
+    `DELETE FROM listening_loop_event_keys
+     WHERE userId = 'local-user' AND knowledgeItemId = ?`,
+    [listeningLoopItemId],
+  );
+  await pool.execute(
+    `DELETE FROM listening_loop_stage_completions
+     WHERE userId = 'local-user' AND knowledgeItemId = ?`,
+    [listeningLoopItemId],
+  );
+  await pool.execute(
+    `DELETE FROM listening_progress
+     WHERE userId = 'local-user' AND knowledgeItemId = ?`,
+    [listeningLoopItemId],
+  );
+}
 
 test("dashboard shows daily tasks and route", async ({ page }) => {
   await page.goto("/");
@@ -76,16 +100,25 @@ test("mobile dashboard keeps primary action visible", async ({ page }) => {
   await expect(page.getByText("开始今日学习")).toBeVisible();
 });
 
-test("listening lab supports filtering and the four-step workspace", async ({ page }) => {
+test("guided listening loop restores the current intensive sentence", async ({ page }) => {
+  await resetListeningLoopFixture();
   await page.goto("/listening");
   await expect(page.getByRole("heading", { name: /从盲听到跟读/ })).toBeVisible();
   await page.getByRole("button", { name: "N5" }).click();
   await page.getByRole("link", { name: /はじめまして/ }).first().click();
-  await expect(page.getByRole("heading", { name: /先盲听/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "标准播放" })).toBeVisible();
-  await page.getByRole("button", { name: "显示原文" }).click();
-  await expect(page.getByText(/はじめまして/).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "提交听写" })).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "先完整听一遍" })).toBeVisible();
+  await page.getByRole("button", { name: "开始八阶训练" }).click();
+  await page.getByRole("button", { name: /^合适/ }).click();
+  await page.getByRole("button", { name: "进入逐句精听" }).click();
+  await expect(page.getByRole("heading", { name: "逐句精听" })).toBeVisible();
+
+  await page.getByRole("button", { name: "第 2 句" }).click();
+  const selectedSentence = await page.locator('p[lang="ja"]').textContent();
+  expect(selectedSentence).toBeTruthy();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "逐句精听" })).toBeVisible();
+  await expect(page.locator('p[lang="ja"]')).toHaveText(selectedSentence!);
 });
 
 test("mobile listening workspace has no horizontal page overflow", async ({ page }) => {
@@ -96,7 +129,9 @@ test("mobile listening workspace has no horizontal page overflow", async ({ page
     content: document.documentElement.scrollWidth,
   }));
   expect(widths.content).toBeLessThanOrEqual(widths.viewport);
-  await expect(page.getByRole("button", { name: "标准播放" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /开始八阶训练|标准播放/ }),
+  ).toBeVisible();
 });
 
 test("output lab supports filtering and the three-step workspace", async ({ page }) => {

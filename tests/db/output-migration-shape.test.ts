@@ -13,6 +13,13 @@ describe("output lab migration", () => {
   });
 
   it("is registered after the listening lab migration", () => {
-    expect(migrations.at(-1)?.id).toBe("20260616_output_lab");
+    const listeningIndex = migrations.findIndex(
+      (migration) => migration.id === "20260615_listening_lab",
+    );
+    const outputIndex = migrations.findIndex(
+      (migration) => migration.id === "20260616_output_lab",
+    );
+
+    expect(outputIndex).toBeGreaterThan(listeningIndex);
   });
 });
