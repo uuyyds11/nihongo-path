@@ -1,5 +1,5 @@
 import type { CurriculumCourseCode } from "@/lib/curriculum/types";
-import type { OutputTask } from "@/lib/output/types";
+import type { OutputWorkspaceData } from "@/lib/output/types";
 
 export type ListeningLevel = CurriculumCourseCode;
 export type ListeningEventType =
@@ -101,6 +101,6 @@ export interface DictationResult {
 
 export interface ListeningWorkspaceData extends ListeningTrackSummary {
   loop: ListeningLoopView;
-  retellingTask: OutputTask;
+  retellingTask: OutputWorkspaceData;
   nextTrackId: string | null;
 }

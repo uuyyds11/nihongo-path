@@ -13,9 +13,11 @@ import { PremiumSurface } from "@/components/ui/premium-page";
 export function OutputSelfRating({
   task,
   onProgress,
+  onCompleted,
 }: {
   task: OutputWorkspaceData;
   onProgress(progress: OutputProgressRecord): void;
+  onCompleted?(): void;
 }) {
   const recorder = usePronunciationRecorder({ maxRecordingMs: 30_000 });
   const [pending, setPending] = useState(false);
@@ -46,6 +48,7 @@ export function OutputSelfRating({
         throw new Error(payload.error ?? "无法提交输出自评。");
       }
       onProgress(payload.progress);
+      onCompleted?.();
       setMessage(
         rating === "steady"
           ? "这次输出已经记为稳了，后面会自然进入复习。"

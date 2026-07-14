@@ -34,14 +34,18 @@ export function OutputPromptCard({ task }: { task: OutputWorkspaceData }) {
             关键词
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {task.keywords.map((keyword) => (
-              <span
-                key={keyword}
-                className="rounded-full bg-red-50 px-3 py-1 text-sm font-medium text-red-900"
-              >
-                {keyword}
-              </span>
-            ))}
+            {task.keywords.length > 0 ? (
+              task.keywords.map((keyword) => (
+                <span
+                  key={keyword}
+                  className="rounded-full bg-red-50 px-3 py-1 text-sm font-medium text-red-900"
+                >
+                  {keyword}
+                </span>
+              ))
+            ) : (
+              <span className="text-sm text-stone-600">本阶段先不显示关键词。</span>
+            )}
           </div>
         </section>
         <section className="rounded-[22px] bg-stone-50 p-4 ring-1 ring-black/5">

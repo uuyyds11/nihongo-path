@@ -45,6 +45,24 @@ const data: ListeningWorkspaceData = {
     coachingNotes: ["先说时间，再说动作。"],
     relatedKnowledgeItemIds: ["listening-test"],
     difficulty: 1,
+    nextTaskId: null,
+    progress: {
+      userId: "local-user",
+      taskId: "output-test-retell",
+      level: "n5",
+      taskType: "retell",
+      sourceType: "curriculum_listening",
+      sourceId: "listening-test",
+      practiceCount: 0,
+      completionCount: 0,
+      hintRevealCount: 0,
+      sampleRevealCount: 0,
+      lastSubmission: null,
+      lastSelfRating: null,
+      status: "new",
+      lastPracticedAt: null,
+      updatedAt: "1970-01-01T00:00:00.000Z",
+    },
   },
   progress: {
     userId: "local-user",
@@ -72,16 +90,69 @@ const data: ListeningWorkspaceData = {
 };
 
 describe("ListeningWorkspace", () => {
-  it("presents the complete four-step intensive listening flow", () => {
-    render(<ListeningWorkspace initialData={data} />);
+  it("一次只显示当前盲听步骤", () => {
+    render(
+      <ListeningWorkspace
+        initialData={{
+          ...data,
+          loop: { ...data.loop, status: "in_progress" },
+          progress: { ...data.progress, loopStatus: "in_progress" },
+        }}
+      />,
+    );
     expect(screen.getByRole("heading", { name: "早晨的行动" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /先盲听/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /慢速重听/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /完成听写/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /跟读并回听/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "显示原文" })).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "提交听写" }).hasAttribute("disabled"),
-    ).toBe(true);
+    expect(screen.getByRole("heading", { name: "先完整听一遍" })).toBeTruthy();
+    expect(screen.getByText("第 1 阶 · 初学")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "逐句精听" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "跟读并回听" })).toBeNull();
+  });
+
+  it("逐句精听恢复上次保存的句子", () => {
+    render(
+      <ListeningWorkspace
+        initialData={{
+          ...data,
+          loop: {
+            ...data.loop,
+            status: "in_progress",
+            phase: "intensive_listening",
+          },
+          progress: {
+            ...data.progress,
+            loopStatus: "in_progress",
+            loopPhase: "intensive_listening",
+            currentSentenceIndex: 1,
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "逐句精听" })).toBeTruthy();
+    expect(screen.getByText("学校へ行きます。")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "先完整听一遍" })).toBeNull();
+  });
+
+  it("D7 复习不显示逐句精听阶段", () => {
+    render(
+      <ListeningWorkspace
+        initialData={{
+          ...data,
+          loop: {
+            ...data.loop,
+            status: "in_progress",
+            stage: "day_7",
+            stageNumber: 6,
+          },
+          progress: {
+            ...data.progress,
+            loopStatus: "in_progress",
+            loopStage: "day_7",
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByText("第 6 阶 · D7")).toBeTruthy();
+    expect(screen.queryByText("逐句精听")).toBeNull();
   });
 });

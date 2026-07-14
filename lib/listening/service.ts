@@ -17,7 +17,7 @@ import {
   getListeningTrack,
   listeningCatalog,
 } from "@/lib/listening/catalog";
-import { loopStageNumber } from "@/lib/listening/loop-schedule";
+import { buildListeningLoopView } from "@/lib/listening/loop-schedule";
 import { evaluateDictation } from "@/lib/listening/dictation";
 import type {
   DictationResult,
@@ -29,7 +29,8 @@ import type {
   ShadowingStatus,
 } from "@/lib/listening/types";
 import { getRetellTaskForListeningSource } from "@/lib/output/catalog";
-import type { OutputTask } from "@/lib/output/types";
+import { getOutputWorkspace } from "@/lib/output/service";
+import type { OutputTask, OutputWorkspaceData } from "@/lib/output/types";
 
 const localUserId = "local-user";
 const validEvents = new Set<ListeningEventType>([
@@ -55,6 +56,7 @@ const productionService = createListeningService({
   catalog: listeningCatalog,
   evaluateDictation,
   getRetellTaskForListeningSource,
+  getOutputWorkspace,
   now: () => new Date(),
 });
 
@@ -152,6 +154,10 @@ interface ListeningServiceDependencies<C> {
   catalog: ListeningTrack[];
   evaluateDictation(expected: string, submitted: string): DictationResult;
   getRetellTaskForListeningSource(sourceId: string): OutputTask | undefined;
+  getOutputWorkspace(
+    taskId: string,
+    userId: string,
+  ): Promise<OutputWorkspaceData | undefined>;
   now(): Date;
 }
 
@@ -214,25 +220,21 @@ function createListeningService<C>(
       if (!retellingTask) {
         throw new Error("该听力材料缺少关联复述任务。");
       }
+      const retellingWorkspace = await dependencies.getOutputWorkspace(
+        retellingTask.id,
+        input.userId,
+      );
+      if (!retellingWorkspace) {
+        throw new Error("该听力材料的复述任务无法加载。");
+      }
       const index = dependencies.catalog.findIndex(
         (item) => item.knowledgeItemId === track.knowledgeItemId,
       );
       return {
         ...track,
         progress,
-        loop: {
-          status: progress.loopStatus,
-          stage: progress.loopStage,
-          phase: progress.loopPhase,
-          stageNumber: loopStageNumber(progress.loopStage),
-          stageCount: 8,
-          isDue:
-            progress.loopStatus === "scheduled" &&
-            progress.nextLoopReviewAt !== null &&
-            progress.nextLoopReviewAt <= dependencies.now().toISOString(),
-          dueAt: progress.nextLoopReviewAt,
-        },
-        retellingTask,
+        loop: buildListeningLoopView(progress, dependencies.now()),
+        retellingTask: retellingWorkspace,
         nextTrackId:
           dependencies.catalog[index + 1]?.knowledgeItemId ?? null,
       };

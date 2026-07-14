@@ -157,6 +157,8 @@ function createListeningLoopService<C>(
       const idempotencyKey = requireIdempotencyKey(input.idempotencyKey);
       const occurredAt = dependencies.now().toISOString();
 
+      // 幂等键、行锁、阶段历史和当前状态必须处于同一事务。
+      // 任一写入失败都会整体回滚，避免出现“已经排期但没有完成记录”的半状态。
       return dependencies.transaction(async (connection) => {
         const claimed = await dependencies.repository.claimListeningLoopEvent(
           connection,

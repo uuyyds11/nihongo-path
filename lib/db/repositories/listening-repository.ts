@@ -186,6 +186,8 @@ export async function listPriorityListeningProgress(
   userId: string,
   now: string,
 ): Promise<ListeningProgressRecord | undefined> {
+  // 先恢复最近操作的进行中材料；没有进行中材料时，再取最早到期的一条。
+  // LIMIT 1 保证今日学习只有一个明确的下一步，不把选择负担交还给用户。
   const [rows] = await connection.execute<RowDataPacket[]>(
     `${selectProgressSql()} WHERE userId = ? AND (
        loopStatus = 'in_progress'

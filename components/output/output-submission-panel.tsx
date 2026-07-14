@@ -12,9 +12,13 @@ import { PremiumSurface } from "@/components/ui/premium-page";
 export function OutputSubmissionPanel({
   task,
   onProgress,
+  onSubmitted,
+  sampleRevealMode = "always",
 }: {
   task: OutputWorkspaceData;
   onProgress(progress: OutputProgressRecord): void;
+  onSubmitted?(): void;
+  sampleRevealMode?: "always" | "after_submit";
 }) {
   const [submitted, setSubmitted] = useState("");
   const [result, setResult] = useState<OutputEvaluationResult | null>(null);
@@ -66,6 +70,7 @@ export function OutputSubmissionPanel({
       }
       setResult(payload.evaluation);
       onProgress(payload.progress);
+      onSubmitted?.();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "无法提交输出练习。");
     } finally {
@@ -83,14 +88,16 @@ export function OutputSubmissionPanel({
             先尽量自己组织，再决定要不要看参考答案。
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void revealSample()}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200"
-        >
-          <Eye aria-hidden="true" className="size-4" />
-          查看参考
-        </button>
+        {sampleRevealMode === "always" || result ? (
+          <button
+            type="button"
+            onClick={() => void revealSample()}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-800 ring-1 ring-black/5 hover:bg-stone-200"
+          >
+            <Eye aria-hidden="true" className="size-4" />
+            查看参考
+          </button>
+        ) : null}
       </div>
 
       <textarea

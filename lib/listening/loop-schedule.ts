@@ -1,6 +1,8 @@
 import type {
   ListeningLoopPhase,
   ListeningLoopStage,
+  ListeningLoopView,
+  ListeningProgressRecord,
 } from "@/lib/listening/types";
 
 type LoopStageTransition = {
@@ -87,6 +89,24 @@ export function completeLoopStage(
 
 export function loopStageNumber(stage: ListeningLoopStage): number {
   return stageOrder.indexOf(stage) + 1;
+}
+
+export function buildListeningLoopView(
+  progress: ListeningProgressRecord,
+  now: Date,
+): ListeningLoopView {
+  return {
+    status: progress.loopStatus,
+    stage: progress.loopStage,
+    phase: progress.loopPhase,
+    stageNumber: loopStageNumber(progress.loopStage),
+    stageCount: 8,
+    isDue:
+      progress.loopStatus === "scheduled" &&
+      progress.nextLoopReviewAt !== null &&
+      progress.nextLoopReviewAt <= now.toISOString(),
+    dueAt: progress.nextLoopReviewAt,
+  };
 }
 
 export function retellingSupportForStage(

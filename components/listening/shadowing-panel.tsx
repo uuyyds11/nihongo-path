@@ -12,10 +12,12 @@ export function ShadowingPanel({
   knowledgeItemId,
   audioPath,
   onProgress,
+  onCompleted,
 }: {
   knowledgeItemId: string;
   audioPath: string;
   onProgress(progress: ListeningProgressRecord): void;
+  onCompleted?(): void;
 }) {
   const recorder = usePronunciationRecorder({ maxRecordingMs: 30_000 });
   const [pending, setPending] = useState(false);
@@ -52,6 +54,7 @@ export function ShadowingPanel({
         throw new Error(payload.error ?? "无法提交跟读自评。");
       }
       onProgress(payload.progress);
+      onCompleted?.();
       setMessage(
         status === "steady"
           ? "已记录为读稳了，之后会按记忆计划复习。"
