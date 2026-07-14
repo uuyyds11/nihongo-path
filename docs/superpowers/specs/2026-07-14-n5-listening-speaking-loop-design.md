@@ -1,116 +1,116 @@
-# Nihongo Path N5 Listening and Speaking Loop Design
+# Nihongo Path N5 听说训练闭环设计
 
-## Goal
+## 目标
 
-Turn the three existing N5 speaking scenes into complete listening and speaking lessons. A learner should move through blind listening, intensive listening, shadowing, and retelling without deciding what to do next, then resume at the same stage and phrase after leaving the page.
+把现有三组 N5 口语场景改造成完整的听说训练课程。学习者无需自行判断下一步该做什么，只需依次完成盲听、逐句精听、跟读和复述；离开页面后再次进入时，系统应恢复到原来的阶段和分句。
 
-The first release covers:
+第一版覆盖：
 
-1. Self-introduction (`speaking-self-introduction`).
-2. Time answer (`speaking-time-answer`).
-3. Family and daily routine (`speaking-family-routine`).
+1. 自我介绍（`speaking-self-introduction`）。
+2. 时间问答（`speaking-time-answer`）。
+3. 家庭与日常作息（`speaking-family-routine`）。
 
-The lessons are available from both today's session and the curriculum library. Both entry points share one persisted progress record per learner and knowledge item.
+课程可以从“今日学习”和“课程库”进入。两个入口针对同一学习者和知识点共用一条持久化进度记录。
 
-## Product Decisions
+## 产品决策
 
-1. Use a dedicated route: `/listening/[knowledgeItemId]`.
-2. Reuse the existing curated N5 pronunciation definitions and local audio files as the canonical lesson content.
-3. Require a small observable learning action in each stage before the learner can complete it.
-4. Let the learner advance stages manually after the requirement is met.
-5. Keep microphone recording optional so permission or browser limitations never block course completion.
-6. Preserve the existing `steady` and `needs_practice` self-assessment outcomes.
-7. Do not add automatic speech recognition or pronunciation scoring in this release.
+1. 使用独立路由：`/listening/[knowledgeItemId]`。
+2. 复用现有 N5 发音教练定义和本地音频文件，作为课程内容的唯一事实来源。
+3. 每个阶段都要求完成一个可观察的最小学习动作，之后才允许完成该阶段。
+4. 满足要求后，由学习者手动进入下一阶段。
+5. 麦克风录音始终为可选功能，权限或浏览器限制不能阻塞课程完成。
+6. 保留现有 `steady` 和 `needs_practice` 两种自评结果。
+7. 第一版不增加自动语音识别或发音评分。
 
-## Learning Flow
+## 学习流程
 
-The stage order is fixed:
+阶段顺序固定为：
 
 `blind_listen -> intensive_listen -> shadowing -> retell -> completed`
 
-Completed stages can be reopened for review. Reopening an earlier stage does not move persisted progress backward or clear later-stage evidence.
+学习者可以返回已完成阶段进行复习。返回旧阶段不会让持久化进度倒退，也不会清除后续阶段已经保存的学习证据。
 
-### Blind Listening
+### 盲听
 
-The page shows the scene name and normal-speed audio player. It hides the Japanese sentence, kana reading, Chinese meaning, phrase list, and pronunciation notes.
+页面只显示场景名称和正常速度播放器，不显示日文原句、假名读音、中文含义、分句列表或发音提示。
 
-Required action:
+必要动作：
 
-1. Play the normal-speed audio through to its `ended` event once.
+1. 至少一次把正常速度音频播放到 `ended` 事件。
 
-After the action is persisted, the learner can select `Complete blind listening`.
+动作成功保存后，“完成盲听”按钮才会启用。
 
-### Intensive Listening
+### 逐句精听
 
-The page shows the complete Japanese sentence, kana reading, Chinese meaning, and ordered phrase list. Selecting a phrase shows its reading, meaning, pronunciation note, mora guidance, and phrase audio.
+页面显示完整日文、假名读音、中文含义和有序分句列表。选择某个分句后，显示该分句的读音、含义、发音提示、音拍指导和分句音频。
 
-Required actions:
+必要动作：
 
-1. Play every phrase audio through to its `ended` event at least once.
-2. Persist the selected phrase immediately so reloading restores the same phrase.
+1. 每个分句音频都至少播放到一次 `ended` 事件。
+2. 每次切换分句时立即保存当前位置，重新加载后恢复到同一分句。
 
-After all phrases have been heard, the learner can select `Complete intensive listening`.
+全部分句听完后，学习者可以选择“完成逐句精听”。
 
-### Shadowing
+### 跟读
 
-The page presents one phrase at a time with normal or slow reference audio, kana, mora guidance, rhythm notes, and common-error guidance. Existing recording and learner playback controls remain available.
+页面一次呈现一个分句，同时显示正常或慢速参考音频、假名、音拍提示、节奏说明和常见错误提示。继续提供现有录音与个人录音回放功能。
 
-Required actions:
+必要动作：
 
-1. The learner explicitly marks every phrase as shadowed.
-2. The selected phrase is saved whenever it changes.
+1. 学习者明确把每个分句标记为“已跟读”。
+2. 每次切换分句时保存当前分句。
 
-Recording is optional and is not stored on the server. After every phrase is marked, the learner can select `Complete shadowing`.
+录音是可选功能，不上传到服务器。所有分句标记完成后，学习者可以选择“完成跟读”。
 
-### Retelling
+### 复述
 
-The page initially hides the complete Japanese sentence. It shows the Chinese meaning and a concise scene prompt. The learner may reveal the original sentence as a hint. Existing recording and playback remain optional.
+页面初始隐藏完整日文原句，只显示中文含义和简短的场景提示。学习者可以主动展开原文作为提示。继续提供可选的录音与回放功能。
 
-Required action:
+必要动作：
 
-1. The learner selects `I completed the retelling`.
+1. 学习者选择“我已完成复述”。
 
-This completes the lesson round and opens the summary assessment.
+完成该动作后，本轮听说训练结束并进入总结自评。
 
-### Summary Assessment
+### 总结自评
 
-The summary offers two honest outcomes:
+总结页面提供两个诚实的结果：
 
-1. `This felt steady` submits `steady`.
-2. `Practice again later` submits `needs_practice`.
+1. “这次读稳了”提交 `steady`。
+2. “还要再练”提交 `needs_practice`。
 
-Both outcomes complete the listening lesson round. `needs_practice` continues to use the existing delayed retry behavior when the lesson originated from today's session.
+两种结果都会完成本轮听说课程。如果课程来自“今日学习”，`needs_practice` 继续使用现有的延迟重练机制。
 
-## Architecture
+## 架构
 
-### Content
+### 内容
 
-`lib/curriculum/pronunciation-coach.ts` remains the canonical content source. The listening lesson accepts only N5 definitions for the three knowledge item identifiers listed in this specification.
+`lib/curriculum/pronunciation-coach.ts` 继续作为课程内容的唯一事实来源。听说课程只接受本设计列出的三组 N5 知识点定义。
 
-No audio is duplicated. The implementation reuses:
+不复制音频文件，直接复用：
 
-1. Normal-speed complete audio.
-2. Slow complete audio.
-3. Phrase audio.
-4. Mora audio and metadata.
+1. 正常速度完整音频。
+2. 慢速完整音频。
+3. 分句音频。
+4. 音拍音频和音拍元数据。
 
-### Domain Module
+### 领域模块
 
-Add a `ListeningLessonService` module behind a small interface. It owns:
+新增一个具有小型接口的 `ListeningLessonService` 模块，负责：
 
-1. Creating or loading progress.
-2. Validating lesson identifiers and stage actions.
-3. Recording completed audio or learner-confirmed actions.
-4. Saving the current phrase.
-5. Determining whether a stage can be completed.
-6. Advancing stages without allowing progress to move backward.
-7. Completing the lesson idempotently.
+1. 创建或读取进度。
+2. 校验课程标识和阶段动作。
+3. 记录已完成的音频或学习者确认动作。
+4. 保存当前分句。
+5. 判断当前阶段是否满足完成条件。
+6. 推进阶段，并禁止持久化进度倒退。
+7. 以幂等方式完成整节课程。
 
-Pages and route handlers do not construct progress transitions or write listening progress SQL directly.
+页面和路由处理器不得自行拼装进度状态转换，也不得直接编写听说进度 SQL。
 
-### Persistence
+### 持久化
 
-Add `listening_lesson_progress` with these fields:
+新增 `listening_lesson_progress` 表，字段如下：
 
 1. `userId VARCHAR(191) NOT NULL`
 2. `knowledgeItemId VARCHAR(191) NOT NULL`
@@ -120,29 +120,29 @@ Add `listening_lesson_progress` with these fields:
 6. `startedAt DATETIME(3) NOT NULL`
 7. `updatedAt DATETIME(3) NOT NULL`
 8. `completedAt DATETIME(3)`
-9. Primary key: `(userId, knowledgeItemId)`
+9. 主键：`(userId, knowledgeItemId)`
 
-`stageStateJson` stores typed evidence for the current lesson round:
+`stageStateJson` 保存当前课程轮次的类型化学习证据：
 
-1. Whether blind listening completed playback.
-2. Phrase identifiers heard during intensive listening.
-3. Phrase identifiers marked during shadowing.
-4. Whether the original sentence was revealed during retelling.
-5. Whether retelling was confirmed.
-6. Audio identifiers explicitly bypassed after a playback error.
+1. 盲听阶段是否完成整段音频播放。
+2. 逐句精听阶段已经听过的分句标识。
+3. 跟读阶段已经标记完成的分句标识。
+4. 复述阶段是否展开过原文。
+5. 复述阶段是否已确认完成。
+6. 音频播放失败后，由学习者明确跳过的音频标识。
 
-The service validates decoded JSON and falls back to an empty state for malformed optional evidence. It never treats malformed evidence as satisfying a completion requirement.
+模块负责校验解析后的 JSON。可选证据损坏时回退为空状态，但损坏的证据绝不能被视为满足阶段完成条件。
 
-### HTTP Interface
+### HTTP 接口
 
-Add focused route handlers under `/api/listening/[knowledgeItemId]`:
+在 `/api/listening/[knowledgeItemId]` 下新增职责明确的路由处理器：
 
-1. `GET` returns the validated lesson definition and persisted progress.
-2. `POST /action` records one typed action and returns updated progress.
-3. `POST /complete-stage` validates requirements and advances one stage.
-4. `POST /complete` records the final assessment idempotently.
+1. `GET` 返回经过校验的课程定义和持久化进度。
+2. `POST /action` 记录一个类型化动作，并返回更新后的进度。
+3. `POST /complete-stage` 校验完成条件，并推进一个阶段。
+4. `POST /complete` 以幂等方式记录最终自评结果。
 
-Supported action types are limited to:
+支持的动作类型仅限：
 
 1. `audio_completed`
 2. `audio_bypassed`
@@ -151,134 +151,134 @@ Supported action types are limited to:
 5. `original_revealed`
 6. `retelling_completed`
 
-`audio_completed` and `audio_bypassed` identify either the normal complete audio or one valid phrase identifier. Phrase actions carry one valid phrase identifier. The server accepts actions only for the persisted current stage; actions against completed or future stages do not mutate progress.
+`audio_completed` 和 `audio_bypassed` 必须标明正常速度完整音频，或一个有效的分句标识。分句动作必须携带一个有效分句标识。服务器只接受与持久化当前阶段一致的动作；针对已完成阶段或未来阶段的动作不得修改进度。
 
-Unknown stages, phrase identifiers, action types, or non-N5 knowledge item identifiers return a client error without changing progress.
+未知阶段、未知分句标识、未知动作类型或非 N5 知识点标识应返回客户端错误，且不能改变进度。
 
-### UI Modules
+### UI 模块
 
-Add focused UI modules rather than expanding the existing pronunciation coach into a workflow controller:
+新增职责集中的 UI 模块，不把现有发音教练扩展成工作流控制器：
 
-1. `ListeningLessonFlow`: loads progress, selects the current stage, and owns save/retry state.
-2. `ListeningStageProgress`: stable four-stage progress control.
-3. `BlindListeningStage`.
-4. `IntensiveListeningStage`.
-5. `ShadowingStage`.
-6. `RetellingStage`.
-7. `ListeningLessonSummary`.
+1. `ListeningLessonFlow`：读取进度、选择当前阶段，并管理保存与重试状态。
+2. `ListeningStageProgress`：尺寸稳定的四阶段进度控件。
+3. `BlindListeningStage`。
+4. `IntensiveListeningStage`。
+5. `ShadowingStage`。
+6. `RetellingStage`。
+7. `ListeningLessonSummary`。
 
-The stage modules reuse `N5AudioPlayer`, `PhraseCoach`, `MoraCoach`, and `RecordingComparison` where their existing interfaces fit. Reuse must not expose answers during blind listening or create duplicate recording implementations.
+在现有接口适用时，阶段模块复用 `N5AudioPlayer`、`PhraseCoach`、`MoraCoach` 和 `RecordingComparison`。复用不能导致盲听阶段提前暴露答案，也不能产生第二套重复的录音实现。
 
-## Entry Points
+## 入口
 
-### Curriculum Library
+### 课程库
 
-Each of the three N5 speaking items receives a `Start listening lesson` or `Continue listening lesson` command. It links directly to the dedicated route and does not bind the round to a study session.
+三组 N5 口语项目分别增加“开始听说训练”或“继续听说训练”命令。命令直接进入独立听说课程路由，不把该轮训练绑定到学习会话。
 
-### Today's Session
+### 今日学习
 
-A `speaking_self_rating` task with one of the three supported N5 identifiers presents a command to open its listening lesson instead of the generic speaking self-rating controls.
+当 `speaking_self_rating` 任务属于三组支持的 N5 知识点时，任务页面显示进入听说课程的命令，不再直接显示通用口语自评控件。
 
-The link includes `sessionId` and `taskId` as return context. After the summary assessment:
+链接携带 `sessionId` 和 `taskId` 作为返回上下文。总结自评完成后：
 
-1. The app submits the selected assessment through the existing session answer interface.
-2. The existing idempotency key behavior prevents duplicate answer events.
-3. The learner returns to `/today` and continues with the next queued task.
+1. 应用通过现有会话答题接口提交所选自评结果。
+2. 继续使用现有幂等键，防止产生重复答题事件。
+3. 学习者返回 `/today`，继续下一个排队任务。
 
-Direct library practice never submits or completes an unrelated session task.
+从课程库进入的自由练习不得提交或完成无关的学习会话任务。
 
-## User Experience
+## 用户体验
 
-The page follows the current calm study interface rather than Echo Loop's visual styling.
+页面沿用当前平静、克制的学习界面，不复制 Echo Loop 的视觉风格。
 
-1. Show a stable four-stage progress control at the top.
-2. Keep one primary training surface in the center.
-3. Keep the main stage command in a stable bottom action area.
-4. Use existing typography, colors, focus states, and icon library.
-5. Keep mobile touch targets at least 44 pixels high.
-6. Avoid nested cards and decorative animation.
-7. Respect reduced-motion preferences.
-8. Disable stage completion with a concise explanation until required actions are satisfied.
+1. 顶部显示稳定的四阶段进度控件。
+2. 中间只保留一个主要训练区域。
+3. 主要阶段命令放在位置稳定的底部操作区。
+4. 复用现有字体、颜色、焦点状态和图标库。
+5. 移动端触控目标高度至少为 44 像素。
+6. 不使用嵌套卡片和装饰性动画。
+7. 尊重减少动态效果的系统设置。
+8. 必要动作未完成时，禁用阶段完成按钮，并显示简短明确的原因。
 
-## Saving and Resume Behavior
+## 保存与断点恢复
 
-1. Save the selected phrase immediately after selection.
-2. Save completed audio and learner-confirmed actions immediately.
-3. Do not advance the visible stage until the server confirms the transition.
-4. Reloading restores the current stage, current phrase, and recorded stage evidence.
-5. Returning from the library or today's session reads the same progress row.
-6. A completed lesson opens at its summary and offers review access to completed stages.
+1. 选择分句后立即保存该分句。
+2. 音频完成和学习者确认动作发生后立即保存。
+3. 在服务器确认阶段转换之前，不推进界面上的当前阶段。
+4. 重新加载页面后恢复当前阶段、当前分句和已经记录的阶段证据。
+5. 从课程库或“今日学习”返回时，读取同一条进度记录。
+6. 已完成课程再次打开时进入总结页面，同时允许访问已完成阶段进行复习。
 
-## Error Handling
+## 错误处理
 
-1. Invalid or unsupported knowledge item identifiers render a clear not-found state.
-2. Audio failures show a local retry action.
-3. After an actual audio error, the learner may explicitly bypass that failed audio requirement so a missing asset cannot permanently block the lesson. The bypass is persisted as fallback evidence and is never recorded during normal playback.
-4. Microphone denial or unsupported recording preserves listening, shadowing confirmation, retelling, and assessment.
-5. Failed progress writes leave the visible stage unchanged and provide retry without discarding the local selection.
-6. Repeated stage completion and final completion calls return the existing completed state without duplicating transitions or answer events.
-7. A stale client attempting an action for an already completed stage receives the current authoritative progress.
+1. 无效或不支持的知识点标识显示明确的未找到状态。
+2. 音频失败时在对应位置显示重试操作。
+3. 只有实际发生音频错误后，才允许学习者明确跳过该音频要求，避免缺失资源永久阻塞课程。跳过行为作为降级证据持久化；正常播放时不得自动记录跳过。
+4. 麦克风权限被拒绝或浏览器不支持录音时，仍然保留听音、跟读确认、复述和自评能力。
+5. 进度写入失败时不改变界面阶段，保留当前选择，并提供不会丢失本地选择的重试操作。
+6. 重复调用阶段完成或最终完成接口时，返回已有完成状态，不重复生成状态转换或答题事件。
+7. 过期客户端尝试向已完成阶段提交动作时，返回服务器当前的权威进度。
 
-## Testing
+## 测试
 
-### Domain Tests
+### 领域测试
 
-1. Initial progress begins at blind listening.
-2. Every stage rejects completion before its required evidence exists.
-3. Every valid action updates only its intended evidence.
-4. Stage completion advances exactly one stage.
-5. Progress cannot move backward.
-6. Reopening completed stages does not mutate persisted progress.
-7. Duplicate actions and completion calls are idempotent.
-8. Invalid lesson, phrase, stage, and action identifiers are rejected.
-9. Malformed `stageStateJson` does not unlock a stage.
+1. 初始进度从盲听阶段开始。
+2. 每个阶段在缺少必要证据时都拒绝完成。
+3. 每个合法动作只更新它对应的学习证据。
+4. 完成阶段时只推进一个阶段。
+5. 持久化进度不能倒退。
+6. 返回已完成阶段复习时不修改持久化当前进度。
+7. 重复动作和完成调用具有幂等性。
+8. 拒绝无效课程、分句、阶段和动作标识。
+9. 损坏的 `stageStateJson` 不能解锁阶段。
 
-### Repository and API Tests
+### Repository 与接口测试
 
-1. Migration shape and unique key behavior.
-2. Create, load, and update mapping.
-3. Immediate phrase-position persistence.
-4. Both entry points load the same progress row.
-5. Final session assessment creates one answer event.
-6. `needs_practice` keeps existing delayed retry behavior.
-7. Library completion does not mutate a study session.
+1. 数据库迁移结构和唯一键行为。
+2. 创建、读取和更新映射。
+3. 分句位置立即持久化。
+4. 两个入口读取同一条进度记录。
+5. 最终会话自评只生成一个答题事件。
+6. `needs_practice` 保持现有延迟重练行为。
+7. 课程库自由练习不得修改学习会话。
 
-### Component and Flow Tests
+### 组件与流程测试
 
-1. Blind listening does not reveal Japanese or Chinese content.
-2. Intensive listening tracks every phrase.
-3. Shadowing works without microphone access.
-4. Retelling starts with the original hidden and records reveal usage.
-5. Disabled actions explain the unmet requirement.
-6. Saving errors retain the current stage and expose retry.
-7. All three N5 scenes complete end to end.
-8. Refresh restores stage and phrase position.
+1. 盲听阶段不显示日文或中文内容。
+2. 逐句精听正确追踪每个分句。
+3. 没有麦克风权限时仍可完成跟读。
+4. 复述阶段初始隐藏原文，并记录展开提示的行为。
+5. 被禁用的操作需要解释尚未满足的条件。
+6. 保存失败时保留当前阶段并提供重试。
+7. 三组 N5 场景都能完整走通。
+8. 刷新后恢复阶段和分句位置。
 
-### Final Verification
+### 最终验证
 
-1. Targeted Vitest tests pass during implementation.
-2. TypeScript checking passes.
-3. The full Vitest suite passes.
-4. The production build passes.
-5. Browser smoke checks cover desktop and mobile widths for all four stages.
+1. 实现过程中持续通过对应的 Vitest 定向测试。
+2. TypeScript 类型检查通过。
+3. 完整 Vitest 测试套件通过。
+4. 生产构建通过。
+5. 浏览器冒烟检查覆盖四个阶段的桌面端与移动端宽度。
 
-## Acceptance Criteria
+## 验收标准
 
-1. All three existing N5 speaking scenes expose the four-stage listening and speaking lesson.
-2. Today's session and the curriculum library enter the same dedicated lesson page and share progress.
-3. Each stage enforces the confirmed minimum learning action.
-4. Stage, phrase, and evidence survive refresh and navigation.
-5. Microphone access remains optional.
-6. The final assessment updates existing learning evidence and delayed retry behavior correctly.
-7. No automatic ASR or pronunciation score is claimed.
-8. Existing kana, curriculum, review, and daily-session behavior remains usable.
-9. Targeted tests, full tests, type checking, build, and responsive browser checks pass.
+1. 三组现有 N5 口语场景都提供四阶段听说课程。
+2. “今日学习”和课程库进入同一个独立听说课程页面，并共用进度。
+3. 每个阶段都执行已经确认的最小学习动作限制。
+4. 阶段、分句和学习证据在刷新及页面跳转后仍然保留。
+5. 麦克风权限始终为可选条件。
+6. 最终自评正确更新现有学习证据和延迟重练行为。
+7. 不展示或声称自动语音识别与发音评分。
+8. 现有假名、课程库、复习和每日会话功能仍可正常使用。
+9. 定向测试、完整测试、类型检查、生产构建和响应式浏览器检查全部通过。
 
-## Out of Scope
+## 不在本期范围内
 
-1. N4-N1 listening lesson conversion.
-2. User-imported audio or subtitles.
-3. Automatic speech recognition or pronunciation scoring.
-4. New spaced-repetition intervals outside the existing FSRS and retry systems.
-5. SQLite migration, PWA installation, authentication, synchronization, reminders, or backup tooling.
-6. Replacing Next.js, MySQL, or the current visual design system.
+1. 把 N4-N1 内容转换为听说课程。
+2. 用户导入音频或字幕。
+3. 自动语音识别或发音评分。
+4. 在现有 FSRS 和重练系统之外增加新的间隔复习规则。
+5. SQLite 迁移、PWA 安装、身份认证、数据同步、学习提醒或备份工具。
+6. 替换 Next.js、MySQL 或当前视觉设计系统。
