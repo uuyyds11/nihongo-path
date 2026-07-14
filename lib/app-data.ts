@@ -11,6 +11,11 @@ import {
   listCompletedStudyDates,
 } from "@/lib/db/repositories/session-repository";
 import { buildDailyPlan } from "@/lib/learning/daily-plan";
+import { getPriorityListeningLoop } from "@/lib/listening/loop-service";
+import {
+  loopPhaseLabel,
+  loopStageLabel,
+} from "@/lib/listening/loop-schedule";
 import { buildCourseUnlockState } from "@/lib/learning/course-unlock";
 import {
   getLearningPreference,
@@ -47,7 +52,13 @@ export interface ReviewViewGroup {
 export async function getDashboardData() {
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date().toISOString();
-  const [modeProgress, pronunciationProgress, routeEvidence, learningPath] = await Promise.all([
+  const [
+    modeProgress,
+    pronunciationProgress,
+    routeEvidence,
+    learningPath,
+    priorityListening,
+  ] = await Promise.all([
     queryRows<KanaModeProgressRecord>(
       "SELECT * FROM kana_mode_progress WHERE userId = ?",
       [localUserId]
@@ -58,6 +69,7 @@ export async function getDashboardData() {
     ),
     getDashboardRouteEvidence(now),
     getLearningPathData(),
+    getPriorityListeningLoop(),
   ]);
   const pronunciationByItemId = new Map(pronunciationProgress.map((item) => [item.itemId, toPlainPronunciationRecord(item)]));
   const basicDone = isKanaPhaseComplete("basic", modeProgress, pronunciationByItemId);
@@ -72,7 +84,25 @@ export async function getDashboardData() {
   const stageCode = basicDone && voicedDone ? "n5" : "kana";
 
   return {
-    plan: buildDailyPlan({ stageCode, completedKanaCount, dueReviewCount, phase, newItemIds, dueItemIds }, today),
+    plan: buildDailyPlan(
+      {
+        stageCode,
+        completedKanaCount,
+        dueReviewCount,
+        phase,
+        newItemIds,
+        dueItemIds,
+        priorityListening: priorityListening
+          ? {
+              knowledgeItemId: priorityListening.track.knowledgeItemId,
+              title: priorityListening.track.title,
+              stageLabel: loopStageLabel(priorityListening.loop.stage),
+              phaseLabel: loopPhaseLabel(priorityListening.loop.phase),
+            }
+          : undefined,
+      },
+      today,
+    ),
     route: buildEvidenceBackedRoute({
       kanaCompletedCount: completedKanaCount,
       kanaTotalCount: allKana.length,

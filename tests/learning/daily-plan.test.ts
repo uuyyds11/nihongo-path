@@ -69,4 +69,25 @@ describe("buildDailyPlan", () => {
     expect(plan.phase).toBe("n2");
     expect(plan.tasks[1].title).toContain("N2");
   });
+
+  it("把进行中的听力闭环放在普通复习之前", () => {
+    const plan = buildDailyPlan({
+      stageCode: "n5",
+      completedKanaCount: 71,
+      dueReviewCount: 3,
+      priorityListening: {
+        knowledgeItemId: "listening-test",
+        title: "早晨的行动",
+        stageLabel: "D4",
+        phaseLabel: "跟读",
+      },
+    });
+
+    expect(plan.tasks[0]).toMatchObject({
+      id: "listening-loop-listening-test",
+      title: "继续 早晨的行动",
+      href: "/listening/listening-test",
+    });
+    expect(plan.tasks[1].id).toBe("review-due");
+  });
 });

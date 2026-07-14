@@ -10,6 +10,7 @@ import {
 import { withTransaction } from "@/lib/db/transaction";
 import { listeningCatalog } from "@/lib/listening/catalog";
 import {
+  buildListeningLoopView,
   completeLoopStage,
   nextLoopPhase,
   phasesForStage,
@@ -233,7 +234,13 @@ function createListeningLoopService<C>(
           );
         if (!progress) return undefined;
         const track = trackById.get(progress.knowledgeItemId);
-        return track ? { track, progress } : undefined;
+        return track
+          ? {
+              track,
+              progress,
+              loop: buildListeningLoopView(progress, dependencies.now()),
+            }
+          : undefined;
       });
     },
   };

@@ -88,6 +88,12 @@ export interface ListeningLoopView {
   dueAt: string | null;
 }
 
+export interface ListeningPriorityData {
+  track: ListeningTrack;
+  progress: ListeningProgressRecord;
+  loop: ListeningLoopView;
+}
+
 export interface DictationResult {
   expected: string;
   submitted: string;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DailyGoalControl } from "@/components/learning/daily-goal-control";
 import { SessionShell } from "@/components/learning/session-shell";
 import { StartingPoint } from "@/components/placement/starting-point";
+import { PriorityListeningCard } from "@/components/listening/priority-listening-card";
 import type {
   AnswerFeedbackRecord,
   DailyGoalRecord,
@@ -12,6 +13,7 @@ import type {
   SessionTaskRecord,
   StudySessionRecord,
 } from "@/lib/learning/core-types";
+import type { ListeningPriorityData } from "@/lib/listening/types";
 
 interface TodaySessionPayload {
   session: StudySessionRecord;
@@ -36,6 +38,8 @@ export function TodayFlow() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsStartingPoint, setNeedsStartingPoint] = useState(false);
+  const [priorityListening, setPriorityListening] =
+    useState<ListeningPriorityData | null>(null);
 
   const loadSession = useCallback(async () => {
     setIsLoading(true);
@@ -54,13 +58,29 @@ export function TodayFlow() {
       }
       if (!pathResult.preference) {
         setNeedsStartingPoint(true);
+        setPriorityListening(null);
         setSessionData(null);
         setActiveTask(null);
         return;
       }
       setNeedsStartingPoint(false);
-      const response = await fetch("/api/session/today", { cache: "no-store" });
+      // 优先材料是增强信息；即使这个请求失败，原有今日题目队列也必须继续可用。
+      const [response, priorityResponse] = await Promise.all([
+        fetch("/api/session/today", { cache: "no-store" }),
+        fetch("/api/listening/priority", { cache: "no-store" }).catch(
+          () => null,
+        ),
+      ]);
       const result = (await response.json()) as TodaySessionPayload & { error?: string };
+
+      if (priorityResponse?.ok) {
+        const priorityResult = (await priorityResponse.json()) as {
+          priority?: ListeningPriorityData | null;
+        };
+        setPriorityListening(priorityResult.priority ?? null);
+      } else {
+        setPriorityListening(null);
+      }
 
       if (!response.ok || !result.session) {
         throw new Error(result.error ?? "今天的学习内容暂时无法加载。");
@@ -224,6 +244,9 @@ export function TodayFlow() {
       {needsStartingPoint ? <StartingPoint /> : null}
       {!needsStartingPoint ? (
         <>
+      {priorityListening ? (
+        <PriorityListeningCard priority={priorityListening} />
+      ) : null}
       <DailyGoalControl
         value={sessionData?.goal.targetMinutes ?? 15}
         disabled={isLoading || isSubmitting}

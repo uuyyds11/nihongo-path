@@ -7,6 +7,12 @@ export interface BuildDailyPlanInput {
   phase?: KanaPhaseCode;
   newItemIds?: string[];
   dueItemIds?: string[];
+  priorityListening?: {
+    knowledgeItemId: string;
+    title: string;
+    stageLabel: string;
+    phaseLabel: string;
+  };
 }
 
 export interface DailyPlanView {
@@ -28,7 +34,7 @@ export function buildDailyPlan(
   if (input.stageCode !== "kana" || input.completedKanaCount >= 71) {
     const stageCode = input.stageCode === "kana" ? "n5" : input.stageCode;
     const levelLabel = stageCode.toUpperCase();
-    return {
+    return addPriorityListeningTask(input.priorityListening, {
       date,
       stageCode,
       phase: stageCode,
@@ -90,7 +96,7 @@ export function buildDailyPlan(
           targetItemIds: [],
         }),
       ],
-    };
+    });
   }
 
   const phase = input.phase ?? "basic";
@@ -98,7 +104,7 @@ export function buildDailyPlan(
   const dueItemIds = input.dueItemIds ?? [];
   const focusIds = dueItemIds.length > 0 ? dueItemIds : newItemIds;
 
-  return {
+  return addPriorityListeningTask(input.priorityListening, {
     date,
     stageCode: "kana",
     phase,
@@ -173,5 +179,28 @@ export function buildDailyPlan(
         targetItemIds: focusIds,
       }),
     ],
+  });
+}
+
+function addPriorityListeningTask(
+  priority: BuildDailyPlanInput["priorityListening"],
+  plan: DailyPlanView,
+): DailyPlanView {
+  if (!priority) return plan;
+  const priorityTask = task({
+    id: `listening-loop-${priority.knowledgeItemId}`,
+    title: `继续 ${priority.title}`,
+    description: `${priority.stageLabel} · ${priority.phaseLabel}`,
+    taskType: "practice",
+    estimatedMinutes: 8,
+    href: `/listening/${priority.knowledgeItemId}`,
+    mode: "summary",
+    status: "pending",
+    targetItemIds: [priority.knowledgeItemId],
+  });
+  return {
+    ...plan,
+    estimatedMinutes: plan.estimatedMinutes + priorityTask.estimatedMinutes,
+    tasks: [priorityTask, ...plan.tasks],
   };
 }

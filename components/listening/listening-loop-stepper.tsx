@@ -1,21 +1,18 @@
 import React from "react";
 import type {
-  ListeningLoopPhase,
   ListeningLoopView,
 } from "@/lib/listening/types";
+import {
+  loopPhaseLabel,
+  loopStageLabel,
+} from "@/lib/listening/loop-schedule";
 import { cn } from "@/lib/utils";
 
-const stageLabels = ["初学", "当天", "D1", "D2", "D4", "D7", "D14", "D28"];
-const phaseLabels: Record<ListeningLoopPhase, string> = {
-  blind_listening: "盲听",
-  intensive_listening: "逐句精听",
-  shadowing: "跟读",
-  retelling: "复述",
-};
+const shortStageLabels = ["初学", "当天", "D1", "D2", "D4", "D7", "D14", "D28"];
 
 export function ListeningLoopStepper({ loop }: { loop: ListeningLoopView }) {
   const currentIndex = loop.stageNumber - 1;
-  const currentStageLabel = stageLabels[currentIndex];
+  const currentStageLabel = loopStageLabel(loop.stage);
 
   return (
     <section
@@ -28,7 +25,7 @@ export function ListeningLoopStepper({ loop }: { loop: ListeningLoopView }) {
             第 {loop.stageNumber} 阶 · {currentStageLabel}
           </p>
           <h2 className="mt-1 text-balance text-xl font-semibold text-stone-950">
-            当前步骤：{phaseLabels[loop.phase]}
+            当前步骤：{loopPhaseLabel(loop.phase)}
           </h2>
         </div>
         <span className="rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold tabular-nums text-stone-600">
@@ -37,7 +34,7 @@ export function ListeningLoopStepper({ loop }: { loop: ListeningLoopView }) {
       </div>
 
       <ol className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-        {stageLabels.map((label, index) => {
+        {shortStageLabels.map((label, index) => {
           const active = index === currentIndex && loop.status !== "passed";
           const completed = loop.status === "passed" || index < currentIndex;
           return (

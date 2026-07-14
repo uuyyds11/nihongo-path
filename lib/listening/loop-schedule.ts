@@ -56,6 +56,24 @@ const stageOrder: ListeningLoopStage[] = [
   "day_28",
 ];
 
+const stageLabels: Record<ListeningLoopStage, string> = {
+  initial: "初学",
+  same_day: "当天巩固",
+  day_1: "D1",
+  day_2: "D2",
+  day_4: "D4",
+  day_7: "D7",
+  day_14: "D14",
+  day_28: "D28",
+};
+
+const phaseLabels: Record<ListeningLoopPhase, string> = {
+  blind_listening: "盲听",
+  intensive_listening: "逐句精听",
+  shadowing: "跟读",
+  retelling: "复述",
+};
+
 export function phasesForStage(
   stage: ListeningLoopStage,
 ): ListeningLoopPhase[] {
@@ -89,6 +107,14 @@ export function completeLoopStage(
 
 export function loopStageNumber(stage: ListeningLoopStage): number {
   return stageOrder.indexOf(stage) + 1;
+}
+
+export function loopStageLabel(stage: ListeningLoopStage): string {
+  return stageLabels[stage];
+}
+
+export function loopPhaseLabel(phase: ListeningLoopPhase): string {
+  return phaseLabels[phase];
 }
 
 export function buildListeningLoopView(
