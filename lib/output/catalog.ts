@@ -72,6 +72,17 @@ export function getOutputTask(taskId: string): OutputTask | undefined {
   return outputCatalog.find((task) => task.id === taskId);
 }
 
+export function getRetellTaskForListeningSource(
+  sourceId: string,
+): OutputTask | undefined {
+  return outputCatalog.find(
+    (task) =>
+      task.taskType === "retell" &&
+      task.sourceType === "curriculum_listening" &&
+      task.sourceId === sourceId,
+  );
+}
+
 function createRetellTask(input: {
   level: CurriculumCourseCode;
   topicId: string;

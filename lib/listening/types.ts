@@ -28,6 +28,11 @@ export type ListeningLoopStatus =
   | "scheduled"
   | "passed";
 export type ListeningDifficultyRating = "easy" | "suitable" | "hard";
+export type ListeningLoopAction =
+  | "start_stage"
+  | "set_difficulty"
+  | "set_sentence"
+  | "advance_phase";
 
 export interface ListeningProgressRecord {
   userId: string;

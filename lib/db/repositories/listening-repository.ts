@@ -135,7 +135,7 @@ export async function saveListeningLoopProgress(
        loopStatus = ?, loopStage = ?, loopPhase = ?,
        currentSentenceIndex = ?, difficultyRating = ?, loopCycle = ?,
        loopStageStartedAt = ?, nextLoopReviewAt = ?, loopCompletedAt = ?,
-       updatedAt = ?
+       completedSessionCount = ?, lastPracticedAt = ?, updatedAt = ?
      WHERE userId = ? AND knowledgeItemId = ?`,
     [
       progress.loopStatus,
@@ -147,6 +147,8 @@ export async function saveListeningLoopProgress(
       toDateOrNull(progress.loopStageStartedAt),
       toDateOrNull(progress.nextLoopReviewAt),
       toDateOrNull(progress.loopCompletedAt),
+      progress.completedSessionCount,
+      toDateOrNull(progress.lastPracticedAt),
       new Date(progress.updatedAt),
       progress.userId,
       progress.knowledgeItemId,
