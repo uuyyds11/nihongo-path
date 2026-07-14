@@ -1,6 +1,10 @@
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import type {
+  ListeningDifficultyRating,
   ListeningEventType,
+  ListeningLoopPhase,
+  ListeningLoopStage,
+  ListeningLoopStatus,
   ListeningProgressRecord,
   ShadowingStatus,
 } from "@/lib/listening/types";
@@ -27,6 +31,18 @@ export function mapListeningProgressRow(
     shadowingAttemptCount: Number(value.shadowingAttemptCount),
     shadowingStatus: value.shadowingStatus as ShadowingStatus,
     completedSessionCount: Number(value.completedSessionCount),
+    loopStatus: (value.loopStatus ?? "not_started") as ListeningLoopStatus,
+    loopStage: (value.loopStage ?? "initial") as ListeningLoopStage,
+    loopPhase: (value.loopPhase ?? "blind_listening") as ListeningLoopPhase,
+    currentSentenceIndex: Number(value.currentSentenceIndex ?? 0),
+    difficultyRating:
+      value.difficultyRating == null
+        ? null
+        : (value.difficultyRating as ListeningDifficultyRating),
+    loopCycle: Number(value.loopCycle ?? 1),
+    loopStageStartedAt: toNullableIso(value.loopStageStartedAt),
+    nextLoopReviewAt: toNullableIso(value.nextLoopReviewAt),
+    loopCompletedAt: toNullableIso(value.loopCompletedAt),
     lastPracticedAt:
       value.lastPracticedAt == null ? null : toIso(value.lastPracticedAt),
     updatedAt: toIso(value.updatedAt),
@@ -52,6 +68,133 @@ export async function getListeningProgress(
   const [rows] = await connection.execute<RowDataPacket[]>(
     `${selectProgressSql()} WHERE userId = ? AND knowledgeItemId = ? LIMIT 1`,
     [userId, knowledgeItemId],
+  );
+  return rows[0] ? mapListeningProgressRow(rows[0]) : undefined;
+}
+
+export async function getListeningProgressForUpdate(
+  connection: PoolConnection,
+  userId: string,
+  knowledgeItemId: string,
+): Promise<ListeningProgressRecord | undefined> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `${selectProgressSql()} WHERE userId = ? AND knowledgeItemId = ? LIMIT 1 FOR UPDATE`,
+    [userId, knowledgeItemId],
+  );
+  return rows[0] ? mapListeningProgressRow(rows[0]) : undefined;
+}
+
+export async function ensureListeningProgress(
+  connection: PoolConnection,
+  input: { userId: string; knowledgeItemId: string; occurredAt: string },
+): Promise<void> {
+  await connection.execute(
+    `INSERT INTO listening_progress (userId, knowledgeItemId, updatedAt)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE updatedAt = updatedAt`,
+    [input.userId, input.knowledgeItemId, new Date(input.occurredAt)],
+  );
+}
+
+export async function claimListeningLoopEvent(
+  connection: PoolConnection,
+  input: {
+    idempotencyKey: string;
+    userId: string;
+    knowledgeItemId: string;
+    action: string;
+    occurredAt: string;
+  },
+): Promise<boolean> {
+  try {
+    await connection.execute(
+      `INSERT INTO listening_loop_event_keys
+        (idempotencyKey, userId, knowledgeItemId, action, occurredAt)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        input.idempotencyKey,
+        input.userId,
+        input.knowledgeItemId,
+        input.action,
+        new Date(input.occurredAt),
+      ],
+    );
+    return true;
+  } catch (error) {
+    if (isDuplicateKey(error)) return false;
+    throw error;
+  }
+}
+
+export async function saveListeningLoopProgress(
+  connection: PoolConnection,
+  progress: ListeningProgressRecord,
+): Promise<void> {
+  await connection.execute(
+    `UPDATE listening_progress SET
+       loopStatus = ?, loopStage = ?, loopPhase = ?,
+       currentSentenceIndex = ?, difficultyRating = ?, loopCycle = ?,
+       loopStageStartedAt = ?, nextLoopReviewAt = ?, loopCompletedAt = ?,
+       updatedAt = ?
+     WHERE userId = ? AND knowledgeItemId = ?`,
+    [
+      progress.loopStatus,
+      progress.loopStage,
+      progress.loopPhase,
+      progress.currentSentenceIndex,
+      progress.difficultyRating,
+      progress.loopCycle,
+      toDateOrNull(progress.loopStageStartedAt),
+      toDateOrNull(progress.nextLoopReviewAt),
+      toDateOrNull(progress.loopCompletedAt),
+      new Date(progress.updatedAt),
+      progress.userId,
+      progress.knowledgeItemId,
+    ],
+  );
+}
+
+export async function insertListeningLoopStageCompletion(
+  connection: PoolConnection,
+  input: {
+    userId: string;
+    knowledgeItemId: string;
+    loopCycle: number;
+    loopStage: ListeningLoopStage;
+    completedAt: string;
+  },
+): Promise<void> {
+  await connection.execute(
+    `INSERT INTO listening_loop_stage_completions
+      (userId, knowledgeItemId, loopCycle, loopStage, completedAt)
+     VALUES (?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE completedAt = completedAt`,
+    [
+      input.userId,
+      input.knowledgeItemId,
+      input.loopCycle,
+      input.loopStage,
+      new Date(input.completedAt),
+    ],
+  );
+}
+
+export async function listPriorityListeningProgress(
+  connection: PoolConnection,
+  userId: string,
+  now: string,
+): Promise<ListeningProgressRecord | undefined> {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `${selectProgressSql()} WHERE userId = ? AND (
+       loopStatus = 'in_progress'
+       OR (loopStatus = 'scheduled' AND nextLoopReviewAt <= ?)
+     )
+     ORDER BY
+       CASE WHEN loopStatus = 'in_progress' THEN 0 ELSE 1 END ASC,
+       CASE WHEN loopStatus = 'in_progress' THEN updatedAt END DESC,
+       nextLoopReviewAt ASC
+     LIMIT 1`,
+    [userId, new Date(now)],
   );
   return rows[0] ? mapListeningProgressRow(rows[0]) : undefined;
 }
@@ -173,8 +316,19 @@ function selectProgressSql(): string {
   return `SELECT userId, knowledgeItemId, playCount, slowPlayCount,
     transcriptRevealCount, dictationAttemptCount, dictationBestScore,
     shadowingAttemptCount, shadowingStatus, completedSessionCount,
+    loopStatus, loopStage, loopPhase, currentSentenceIndex,
+    difficultyRating, loopCycle, loopStageStartedAt, nextLoopReviewAt,
+    loopCompletedAt,
     lastPracticedAt, updatedAt
     FROM listening_progress`;
+}
+
+function toNullableIso(value: unknown): string | null {
+  return value == null ? null : toIso(value);
+}
+
+function toDateOrNull(value: string | null): Date | null {
+  return value ? new Date(value) : null;
 }
 
 function toIso(value: unknown): string {
@@ -192,4 +346,3 @@ function isDuplicateKey(error: unknown): boolean {
   const value = error as { errno?: unknown; code?: unknown };
   return value.errno === 1062 || value.code === "ER_DUP_ENTRY";
 }
-

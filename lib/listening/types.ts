@@ -40,6 +40,15 @@ export interface ListeningProgressRecord {
   shadowingAttemptCount: number;
   shadowingStatus: ShadowingStatus;
   completedSessionCount: number;
+  loopStatus: ListeningLoopStatus;
+  loopStage: ListeningLoopStage;
+  loopPhase: ListeningLoopPhase;
+  currentSentenceIndex: number;
+  difficultyRating: ListeningDifficultyRating | null;
+  loopCycle: number;
+  loopStageStartedAt: string | null;
+  nextLoopReviewAt: string | null;
+  loopCompletedAt: string | null;
   lastPracticedAt: string | null;
   updatedAt: string;
 }

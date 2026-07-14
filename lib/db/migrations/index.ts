@@ -8,6 +8,7 @@ import { placementMigration } from "@/lib/db/migrations/20260615-placement-and-f
 import { readingLabMigration } from "@/lib/db/migrations/20260615-reading-lab";
 import { listeningLabMigration } from "@/lib/db/migrations/20260615-listening-lab";
 import { outputLabMigration } from "@/lib/db/migrations/20260616-output-lab";
+import { listeningLoopMigration } from "@/lib/db/migrations/20260714-listening-loop";
 
 export interface Migration {
   id: string;
@@ -24,6 +25,7 @@ export const migrations: Migration[] = [
   readingLabMigration,
   listeningLabMigration,
   outputLabMigration,
+  listeningLoopMigration,
 ];
 
 export const MIGRATION_LOCK_NAME = "nihongo_path_schema_migrations";
