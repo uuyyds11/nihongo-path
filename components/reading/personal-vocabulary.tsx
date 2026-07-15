@@ -1,6 +1,12 @@
 "use client";
 
 import React, { FormEvent, useState } from "react";
+import {
+  PremiumActionButton,
+  PremiumActionLink,
+  PremiumInlineNotice,
+  PremiumStatusPanel,
+} from "@/components/ui/premium-state";
 import type { SavedReadingItemRecord } from "@/lib/reading/types";
 
 export function PersonalVocabulary({ initialItems }: { initialItems: SavedReadingItemRecord[] }) {
@@ -26,7 +32,13 @@ export function PersonalVocabulary({ initialItems }: { initialItems: SavedReadin
     if (response.ok) setItems((current) => current.filter((item) => item.id !== id));
   }
 
-  if (items.length === 0) return <section className="rounded-[28px] bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] ring-1 ring-black/5"><h2 className="text-balance text-2xl font-semibold text-stone-950">个人词库还是空的</h2><p className="mt-2 text-pretty leading-7 text-stone-600">先在文章中收藏一个词语或句子。</p><a href="/reading" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500">前往阅读实验室</a></section>;
+  if (items.length === 0) return (
+    <PremiumStatusPanel
+      title="个人词库还是空的"
+      description="先在文章中收藏一个词语或句子。"
+      actions={<PremiumActionLink href="/reading">前往阅读实验室</PremiumActionLink>}
+    />
+  );
 
   return <section className="grid gap-4">{items.map((item) => (
     <article key={item.id} className="grid gap-4 rounded-[26px] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.055)] ring-1 ring-black/5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
@@ -40,8 +52,15 @@ export function PersonalVocabulary({ initialItems }: { initialItems: SavedReadin
         <label className="text-sm font-semibold text-stone-900" htmlFor={`practice-${item.id}`}>根据提示输入日语</label>
         <p className="text-pretty text-sm text-stone-600">{item.meaning}</p>
         <input id={`practice-${item.id}`} value={answers[item.id] ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, [item.id]: event.target.value }))} className="min-h-11 min-w-0 rounded-2xl bg-stone-100 px-4 outline-none ring-1 ring-black/5 focus:bg-white focus:ring-2 focus:ring-red-600/25" />
-        <div className="flex flex-wrap gap-2"><button type="submit" className="min-h-11 rounded-full bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-500">提交并加入复习</button><button type="button" onClick={() => void remove(item.id)} className="min-h-11 rounded-full bg-stone-100 px-4 text-sm font-semibold text-stone-700 ring-1 ring-black/5 hover:bg-stone-200">取消收藏</button></div>
-        {messages[item.id] ? <p className="text-pretty text-sm text-stone-700" role="status">{messages[item.id]}</p> : null}
+        <div className="flex flex-wrap gap-2">
+          <PremiumActionButton type="submit">提交并加入复习</PremiumActionButton>
+          <PremiumActionButton variant="secondary" onClick={() => void remove(item.id)}>
+            取消收藏
+          </PremiumActionButton>
+        </div>
+        {messages[item.id] ? (
+          <PremiumInlineNotice role="status">{messages[item.id]}</PremiumInlineNotice>
+        ) : null}
       </form>
     </article>
   ))}</section>;

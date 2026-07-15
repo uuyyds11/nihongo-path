@@ -1,8 +1,8 @@
 import { AppShell } from "@/components/app-shell";
 import { getReviewData } from "@/lib/app-data";
 import { ArrowRight, Inbox, ListChecks, RotateCcw } from "lucide-react";
-import Link from "next/link";
 import { PremiumMetric, PremiumPageHero, PremiumSurface } from "@/components/ui/premium-page";
+import { PremiumActionLink, PremiumStatusPanel } from "@/components/ui/premium-state";
 
 export const dynamic = "force-dynamic";
 
@@ -22,24 +22,17 @@ export default async function ReviewPage() {
 
         <PremiumSurface>
           {data.totalCount === 0 ? (
-            <div className="grid min-h-80 place-items-center rounded-[24px] bg-stone-50 p-6 text-center ring-1 ring-black/5">
-              <div className="max-w-md">
-                <Inbox aria-hidden="true" className="mx-auto size-10 text-stone-500" strokeWidth={1.8} />
-                <h2 className="mt-4 text-balance text-2xl font-semibold text-stone-950">
-                  暂时没有待复习内容
-                </h2>
-                <p className="mt-2 text-pretty leading-7 text-stone-600">
-                  完成今日学习或五十音练习后，容易忘、答错、发音不稳的内容会出现在这里。
-                </p>
-                <Link
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-500 active:scale-[0.98]"
-                  href="/today"
-                >
+            <PremiumStatusPanel
+              icon={Inbox}
+              title="暂时没有待复习内容"
+              description="完成今日学习或五十音练习后，容易忘、答错、发音不稳的内容会出现在这里。"
+              actions={
+                <PremiumActionLink href="/today" icon={ArrowRight}>
                   开始今日学习
-                  <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.8} />
-                </Link>
-              </div>
-            </div>
+                </PremiumActionLink>
+              }
+              className="min-h-80 shadow-none"
+            />
           ) : (
             <div className="grid gap-5">
               {data.groups.map((group) => (

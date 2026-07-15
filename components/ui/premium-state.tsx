@@ -1,5 +1,5 @@
 import Link from "next/link";
-import React, { type ButtonHTMLAttributes, type ReactNode } from "react";
+import React, { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -26,10 +26,9 @@ interface PremiumStatusPanelProps {
   className?: string;
 }
 
-interface PremiumInlineNoticeProps {
+interface PremiumInlineNoticeProps extends HTMLAttributes<HTMLParagraphElement> {
   children: ReactNode;
   tone?: "neutral" | "danger" | "success";
-  className?: string;
 }
 
 export function PremiumActionLink({
@@ -106,6 +105,7 @@ export function PremiumInlineNotice({
   children,
   tone = "neutral",
   className,
+  ...props
 }: PremiumInlineNoticeProps) {
   const Icon = tone === "danger" ? AlertCircle : CheckCircle2;
 
@@ -118,6 +118,7 @@ export function PremiumInlineNotice({
         tone === "neutral" && "bg-stone-50 text-stone-700 ring-black/5",
         className,
       )}
+      {...props}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.8} />
       {children}
