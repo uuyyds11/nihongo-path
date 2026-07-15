@@ -7,6 +7,12 @@ import { cn } from "@/lib/utils";
 
 const minuteOptions = [10, 15, 20] as const;
 
+const goalDescriptions: Record<DailyGoalMinutes, string> = {
+  10: "轻量保持：只处理最重要的复习，适合疲劳或想保连续性的日子。",
+  15: "标准节奏：复习和新内容保持平衡。",
+  20: "完整推进：适合精力更足时多走一小步。",
+};
+
 interface DailyGoalControlProps {
   value: DailyGoalMinutes;
   disabled?: boolean;
@@ -57,7 +63,7 @@ export function DailyGoalControl({
             每日学习目标
           </h2>
           <p className="text-pretty text-sm text-stone-600">
-            调整后会用于下一次生成学习安排。
+            {goalDescriptions[selected]}
           </p>
         </div>
       </div>
