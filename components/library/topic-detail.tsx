@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock3, Headphones } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { AdvancedContentPanel } from "@/components/library/advanced-content-panel";
@@ -114,7 +114,15 @@ export function TopicDetail({ topic }: { topic: CurriculumTopicDetail }) {
                       ))}
                       {knowledgeItem.kind === "speaking" ? (
                         <div className="mt-6 border-t border-stone-200 pt-6">
-                          {pronunciationCoach ? (
+                          {pronunciationCoach?.level === "n5" ? (
+                            <Link
+                              href={`/listening/${knowledgeItem.id}`}
+                              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                            >
+                              <Headphones aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                              开始四阶段听说训练
+                            </Link>
+                          ) : pronunciationCoach ? (
                             <PronunciationCoach coach={pronunciationCoach} />
                           ) : (
                             <div className="border-l-2 border-red-700 bg-stone-50 px-4 py-3">

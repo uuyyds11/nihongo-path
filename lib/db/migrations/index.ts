@@ -4,6 +4,7 @@ import { dailyLoopMigration } from "@/lib/db/migrations/20260610-daily-loop";
 import { n5CurriculumMigration } from "@/lib/db/migrations/20260611-n5-curriculum";
 import { n4CurriculumMigration } from "@/lib/db/migrations/20260614-n4-curriculum";
 import { n3N1CurriculumMigration } from "@/lib/db/migrations/20260614-n3-n1-curriculum";
+import { listeningLessonProgressMigration } from "@/lib/db/migrations/20260714-listening-lesson-progress";
 
 export interface Migration {
   id: string;
@@ -16,6 +17,7 @@ export const migrations: Migration[] = [
   n5CurriculumMigration,
   n4CurriculumMigration,
   n3N1CurriculumMigration,
+  listeningLessonProgressMigration,
 ];
 
 export const MIGRATION_LOCK_NAME = "nihongo_path_schema_migrations";

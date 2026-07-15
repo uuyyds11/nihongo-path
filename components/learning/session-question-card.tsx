@@ -1,6 +1,8 @@
 "use client";
 
 import React, { FormEvent, useMemo, useRef, useState } from "react";
+import { Headphones } from "lucide-react";
+import Link from "next/link";
 import { PronunciationCoach } from "@/components/pronunciation/pronunciation-coach";
 import { getPronunciationCoach } from "@/lib/curriculum/pronunciation-coach";
 import type { SessionTaskRecord } from "@/lib/learning/core-types";
@@ -45,6 +47,30 @@ export function SessionQuestionCard({
     }
 
     await onSubmit(normalized, Date.now() - startedAt.current);
+  }
+
+  if (pronunciationCoach?.level === "n5") {
+    const params = new URLSearchParams({ sessionId: task.sessionId, taskId: task.id });
+    return (
+      <section className="grid gap-5" aria-labelledby="listening-loop-title">
+        <div>
+          <p className="text-sm font-semibold text-red-800">N5 听说训练</p>
+          <h2 id="listening-loop-title" className="mt-2 text-balance text-2xl font-semibold text-stone-950">
+            用四个阶段把这段日语听懂、说出
+          </h2>
+          <p className="mt-2 text-pretty leading-7 text-stone-600">训练进度会自动保存，完成后回到今日学习继续。</p>
+        </div>
+        <Link
+          href={`/listening/${task.knowledgeItemId}?${params.toString()}`}
+          aria-disabled={disabled}
+          tabIndex={disabled ? -1 : undefined}
+          className={`inline-flex min-h-12 w-fit items-center gap-2 rounded-lg bg-red-700 px-6 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${disabled ? "pointer-events-none opacity-60" : ""}`}
+        >
+          <Headphones aria-hidden="true" className="size-4" />
+          开始听说训练
+        </Link>
+      </section>
+    );
   }
 
   if (pronunciationCoach) {

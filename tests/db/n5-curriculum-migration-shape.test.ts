@@ -10,6 +10,7 @@ describe("n5 curriculum migration", () => {
       "20260611_n5_curriculum",
       "20260614-n4-curriculum",
       "20260614-n3-n1-curriculum",
+      "20260714_listening_lesson_progress",
     ]);
   });
 

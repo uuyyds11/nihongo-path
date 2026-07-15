@@ -8,12 +8,16 @@ export function N5AudioPlayer({
   label,
   speed,
   compact = false,
+  onEnded,
+  onError,
 }: {
   level?: "n5" | "n4";
   audioKey: string;
   label: string;
   speed: "normal" | "slow" | "phrase";
   compact?: boolean;
+  onEnded?: () => void;
+  onError?: () => void;
 }) {
   const Icon = speed === "slow" ? Gauge : Volume2;
 
@@ -29,6 +33,8 @@ export function N5AudioPlayer({
         controlsList="nodownload noplaybackrate"
         preload="metadata"
         src={getPronunciationAudioPath(level, audioKey)}
+        onEnded={onEnded}
+        onError={onError}
       >
         当前浏览器无法播放音频。
       </audio>

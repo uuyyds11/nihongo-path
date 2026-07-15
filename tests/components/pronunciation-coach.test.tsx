@@ -99,7 +99,10 @@ describe("PronunciationCoach", () => {
     );
 
     expect(screen.queryByLabelText("你的答案")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "我读稳了" }));
-    expect(onSubmit).toHaveBeenCalledWith("steady", expect.any(Number));
+    const link = screen.getByRole("link", { name: "开始听说训练" });
+    expect(link.getAttribute("href")).toBe(
+      "/listening/speaking-self-introduction?sessionId=session-1&taskId=task-speaking",
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
